@@ -13,7 +13,7 @@
 set -euo pipefail
 cd /
 
-PUERTO=3010
+PUERTO=3019
 ENV_ARCHIVO=/srv/cementeria/compartido/.env
 
 tarea="${1:-}"

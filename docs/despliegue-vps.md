@@ -12,7 +12,7 @@ Por ahora **solo la app** (el "front": páginas, Server Actions y `/api/*`).
 **La base y los archivos siguen en Supabase**, igual que con Vercel:
 
 ```
-Navegador ──https──► nginx (VPS) ──► next start en 127.0.0.1:3010 (pm2)
+Navegador ──https──► nginx (VPS) ──► next start en 127.0.0.1:3019 (pm2)
                                         ├─ Session pooler (5432, TLS con la CA de Supabase) ──► Postgres de Supabase
                                         └─ Storage (clave secreta) ──► buckets adjuntos y sitio-publico
 Navegador ──PUT con URL firmada──► Supabase Storage (subida directa, como en Vercel)
@@ -27,14 +27,14 @@ se siguen aplicando desde la PC del admin, contra Supabase
 | Dato | Valor |
 |---|---|
 | Nombre corto (usuario, carpeta) | `cementeria` |
-| Puerto | `3010`, el libre según la tabla del 18/11/2026. **Confirmarlo en el servidor** (abajo). Si es otro, cambiarlo en los tres archivos de `deploy/vps/`. |
+| Puerto | `3019`. La tabla del 18/11/2026 daba el 3010, pero el 25/11 ya lo usaba sitrepe; el 3019 no estaba en escucha ni en ninguna configuración. Si alguna vez cambia, cambiarlo en los tres archivos de `deploy/vps/`. |
 | Repositorio | `DIA-SMT/CementerIA` (público: el clon no pide credenciales) |
 | Dominio provisorio | `cementeria.195-35-42-168.sslip.io` |
 
 ```sh
 # El puerto no tiene que aparecer en ninguno de los dos:
-ss -ltnp | grep ':3010 '
-grep -rn 3010 /etc/nginx/sites-available /srv/*/ecosystem.config.js
+ss -ltnp | grep ':3019 '
+grep -rn 3019 /etc/nginx/sites-available /srv/*/ecosystem.config.js
 ```
 
 ## 1. Usuario y carpetas
@@ -64,7 +64,7 @@ sección 5). Cambian estas:
 | `DATABASE_URL` | la de `cementeria_app` por el **Session pooler**: `postgresql://cementeria_app.blkqkevgsorfflolxiah:<clave>@aws-1-sa-east-1.pooler.supabase.com:5432/postgres` | Un proceso que vive siempre, como el servidor municipal (sección 18.5). Es la misma URL de Vercel con el puerto `5432` en vez de `6543`. |
 | `DB_POOL_MAX` | no va (5 por defecto) | El `3` era por instancia de función de Vercel. |
 | `DATABASE_CA_FILE` | `/srv/cementeria/actual/certs/supabase-prod-ca-2021.crt` | El certificado está versionado; reemplaza a `DATABASE_CA_PEM`, que es multilínea. |
-| `ENCABEZADOS_SEGURIDAD` | `app` | Los encabezados de seguridad los pone Next, como en Vercel. Se lee en el **build**: tiene que estar antes de `npm run build`. |
+| `ENCABEZADOS_SEGURIDAD` | **no va** | Los encabezados de seguridad los pone nginx (paso 6). Con `app`, Next los repetiría. |
 | `SESSION_SECRET` | **nuevo**: `openssl rand -base64 48` | Uno por entorno. Al pasar al servidor, todos vuelven a iniciar sesión una vez. |
 | `CRON_SECRET` | **nuevo**: `openssl rand -base64 48` | Lo usa el cron del servidor (paso 7). |
 | `SUPABASE_SECRET_KEY` | **una nueva**, `cementeria-vps` (Supabase → Settings → API Keys → Secret keys) | Una por entorno: si se filtra, se revoca sin tocar Vercel. |
@@ -119,8 +119,8 @@ sudo -u cementeria pm2 start /srv/cementeria/ecosystem.config.js
 sudo -u cementeria pm2 save
 pm2 startup systemd -u cementeria --hp /srv/cementeria
 systemctl enable --now pm2-cementeria
-ss -ltnp | grep ':3010 '   # tiene que decir 127.0.0.1:3010
-curl -fsS http://127.0.0.1:3010/api/salud   # {"estado":"ok",…,"base":"ok"}
+ss -ltnp | grep ':3019 '   # tiene que decir 127.0.0.1:3019
+curl -fsS http://127.0.0.1:3019/api/salud   # {"estado":"ok",…,"base":"ok"}
 ```
 
 Si `base` no da `ok`, revisar `DATABASE_URL` y `DATABASE_CA_FILE`.
@@ -142,7 +142,25 @@ faltar (`src/lib/auth/red.ts`): **`Host $host`**, porque sin ella los
 formularios del login y Salir responden 403 (comparan `Origin` con `Host`), y
 **`X-Real-IP $remote_addr`**, porque de ahí saca la app la IP de la auditoría
 y del tope de Migue. `12M` alcanza: los adjuntos y las fotos suben directo
-a Supabase, no pasan por nginx. Después, `nginx -t && systemctl reload nginx`.
+a Supabase, no pasan por nginx.
+
+**Encabezados de seguridad.** Los pone nginx con el snippet del servidor
+municipal, incluido en el bloque 443 (a nivel `server`, no en una `location`):
+
+```sh
+install -m 644 /srv/cementeria/actual/deploy/nginx/snippets/cementeria-seguridad.conf /etc/nginx/snippets/
+# y en el bloque 443, debajo de client_max_body_size:
+#     include snippets/cementeria-seguridad.conf;
+```
+
+No es opcional. La VPS tiene un `/etc/nginx/conf.d/seguridad-panel.conf` de
+otro proyecto que agrega `X-Frame-Options: DENY` a todo sitio que no declare
+sus propios `add_header`, y con `DENY` el visor de adjuntos (un `<iframe>` del
+mismo sitio) no carga. Declararlos en el `server` corta esa herencia sin tocar
+el archivo global. Por la misma razón, ninguna `location` del sitio usa
+`add_header`. Después, `nginx -t && systemctl reload nginx`, y en
+`curl -sI https://<dominio>/login` cada encabezado tiene que salir **una sola
+vez**, con `X-Frame-Options: SAMEORIGIN`.
 
 ## 7. Tareas programadas
 
@@ -165,12 +183,15 @@ Vercel.
 
 Las tres pruebas de la guía (paso 7) con `D=cementeria.195-35-42-168.sslip.io`:
 la portada en 200, su CSS en 200 y `/.env`, `/.env.local`, `/.git/config` y
-`/package.json` en 404. Además, lo de [despliegue-vercel.md](despliegue-vercel.md),
-sección 9:
+`/package.json` **sin su contenido**. En CementerIA no dan 404 sino 303 a
+`/login?volver=…`: toda ruta que no es pública pasa por el proxy de sesión
+(`src/proxy.ts`), y sin sesión redirige. Lo que importa es que no haya un 200.
+Además, lo de [despliegue-vercel.md](despliegue-vercel.md), sección 9:
 
 1. `curl -fsS https://$D/api/salud` → `"base":"ok"`.
-2. `curl -sI https://$D/login`: `strict-transport-security`, `x-frame-options`,
-   `content-security-policy`, etc., y **sin** `x-powered-by`.
+2. `curl -sI https://$D/login`: `strict-transport-security`, `x-frame-options:
+   SAMEORIGIN`, `content-security-policy`, etc., cada uno una sola vez, y
+   **sin** `x-powered-by`.
 3. Ingresar con el admin. En Admin → Auditoría, el ingreso con **la IP real**
    (si sale `127.0.0.1`, falta `X-Real-IP` en nginx).
 4. Un adjunto de prueba de unos 9 MB y una foto del sitio: suben, se ven y no

@@ -13,7 +13,7 @@ module.exports = {
       cwd: "/srv/cementeria/actual",
       script: "node_modules/next/dist/bin/next",
       // -H: solo en 127.0.0.1. Sin eso, next escucha en todas las interfaces.
-      args: "start -p 3010 -H 127.0.0.1",
+      args: "start -p 3019 -H 127.0.0.1",
       env: {
         NODE_ENV: "production",
         // La app no depende de la zona del proceso, pero así la pide la
