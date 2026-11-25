@@ -1,0 +1,16 @@
+# Tareas programadas de CementerIA en la VPS (docs/despliegue-vps.md, paso 7).
+# Va en /etc/cron.d/cementeria (root:root, 0644). Son las de vercel.json; las
+# tres son idempotentes, así que no pasa nada si mientras dure la transición
+# también las corre Vercel.
+#
+# Horas de Tucumán, CON EL SERVIDOR EN HORA ARGENTINA (timedatectl). Si el
+# servidor está en UTC, sumar 3 horas: 6:30, 7:30 y 9:00, como en vercel.json.
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# 03:30 verificación de la cadena de hash del historial (500 si hay alguna rota).
+30 3 * * * cementeria flock -n /var/lock/cementeria-historial /usr/local/bin/cementeria-cron.sh historial >> /srv/cementeria/registros/cron.log 2>&1
+# 04:30 borra los temporales de Storage de más de 24 h.
+30 4 * * * cementeria flock -n /var/lock/cementeria-adjuntos-tmp /usr/local/bin/cementeria-cron.sh adjuntos-tmp >> /srv/cementeria/registros/cron.log 2>&1
+# 06:00 avisos del día y retención (consulta pública, registro de Migue).
+0 6 * * * cementeria flock -n /var/lock/cementeria-avisos /usr/local/bin/cementeria-cron.sh avisos >> /srv/cementeria/registros/cron.log 2>&1
