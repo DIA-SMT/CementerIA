@@ -152,7 +152,9 @@
   --color-pub-velo: light-dark(rgb(15 47 93 / 0.8), rgb(5 13 28 / 0.84));
   --color-pub-velo-suave: light-dark(rgb(15 47 93 / 0.3), rgb(5 13 28 / 0.45));
   /* El velo claro del cierre (sobre fondo-suave): texto oscuro en claro, claro en oscuro. */
-  --color-pub-velo-cierre: light-dark(rgb(244 247 251 / 0.86), rgb(7 17 31 / 0.88));
+  /* 90 % en claro (26/11/2026, antes 86 %): con la tinta secundaria de CIMBA (#4a5f80), el
+     texto llega a AA aun sobre la parte más oscura de la foto (4,82:1). */
+  --color-pub-velo-cierre: light-dark(rgb(244 247 252 / 0.9), rgb(7 17 31 / 0.88));
   /* Sombras azuladas y difusas, como CIMBA (soft en reposo, lift al pasar). */
   --shadow-pub: 0 1px 2px light-dark(rgb(16 43 87 / 0.04), rgb(0 0 0 / 0.3)), 0 8px 24px -8px light-dark(rgb(16 43 87 / 0.12), rgb(0 0 0 / 0.4));
   --shadow-pub-elevada: 0 2px 4px light-dark(rgb(16 43 87 / 0.05), rgb(0 0 0 / 0.35)), 0 18px 40px -14px light-dark(rgb(16 43 87 / 0.22), rgb(0 0 0 / 0.5));

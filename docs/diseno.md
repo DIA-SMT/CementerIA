@@ -1151,7 +1151,8 @@ con el ícono en un círculo `primario`) y el glifo de CIMBA (es de otro product
 
 Contrastes nuevos en claro (medidos): texto 13,95:1 sobre superficie y
 12,99:1 sobre fondo; secundario 6,48:1 sobre superficie, 6,04:1 sobre fondo,
-5,73:1 sobre `pub-chip` y 5,81:1 sobre `pub-tinte`.
+5,73:1 sobre `pub-chip`, 5,81:1 sobre `pub-tinte` y 4,82:1 sobre el velo del cierre
+(que pasa del 86 al 90 % para eso; medido sobre una foto negra, lo peor).
 
 ### Tokens del sitio público (claro / oscuro)
 
@@ -1175,7 +1176,7 @@ los usa.
 | `pub-pie` | #0B2447 | #040A16 | Pie |
 | `pub-velo` | #0F2F5D al 80 % | #050D1C al 84 % | Velo de las fotos donde hay texto |
 | `pub-velo-suave` | #0F2F5D al 30 % | #050D1C al 45 % | Derecha del hero en escritorio (sin texto) |
-| `pub-velo-cierre` | #F4F7FB al 86 % | #07111F al 88 % | Velo del cierre (texto oscuro en claro) |
+| `pub-velo-cierre` | #F4F7FC al 90 % | #07111F al 88 % | Velo del cierre (texto oscuro en claro) |
 | `pub-advertencia`, `pub-error*`, `pub-info-borde` | como antes | como antes | Novedades y consulta |
 
 ### Modo oscuro
