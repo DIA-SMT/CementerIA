@@ -121,13 +121,14 @@
  * tests/e2e/sitio-publico-tema.spec.ts): si se cambia un tono, medir.
  */
 @theme {
-  --color-pub-fondo: light-dark(#f4f7fb, #07111f); /* el fondo de la página y de las secciones alternas */
+  --color-pub-fondo: light-dark(#f4f7fc, #07111f); /* el fondo de la página y de las secciones alternas */
   --color-pub-seccion: light-dark(#ffffff, #0b182c); /* las secciones blancas del inicio */
-  --color-pub-texto: light-dark(#172b4d, #e8eef7);
-  --color-pub-texto-secundario: light-dark(#4a5568, #b3c2d6);
+  /* Claro: la tinta de CIMBA Ciudadano (ink #102b57, ink-soft #4a5f80; 26/11/2026). */
+  --color-pub-texto: light-dark(#102b57, #e8eef7);
+  --color-pub-texto-secundario: light-dark(#4a5f80, #b3c2d6);
   --color-pub-titulo: light-dark(#0f2f5d, #ffffff);
   --color-pub-enlace: light-dark(#0b53cc, #8ecbff); /* enlaces, íconos y antetítulos */
-  --color-pub-borde: light-dark(#d5deea, rgb(142 182 232 / 0.22));
+  --color-pub-borde: light-dark(#dfe7f3, rgb(142 182 232 / 0.22));
   --color-pub-borde-control: light-dark(#7c8798, #7f93b0); /* 3:1 contra el campo (WCAG 1.4.11) */
   --color-pub-foco: light-dark(#006bff, #5cc8ff);
   --color-pub-superficie: light-dark(#ffffff, #0f1f38); /* tarjetas, campos */
@@ -152,8 +153,13 @@
   --color-pub-velo-suave: light-dark(rgb(15 47 93 / 0.3), rgb(5 13 28 / 0.45));
   /* El velo claro del cierre (sobre fondo-suave): texto oscuro en claro, claro en oscuro. */
   --color-pub-velo-cierre: light-dark(rgb(244 247 251 / 0.86), rgb(7 17 31 / 0.88));
-  --shadow-pub: 0 1px 2px light-dark(rgb(15 47 93 / 0.06), rgb(0 0 0 / 0.3)), 0 10px 30px light-dark(rgb(15 47 93 / 0.1), rgb(0 0 0 / 0.35));
-  --shadow-pub-elevada: 0 2px 4px light-dark(rgb(15 47 93 / 0.08), rgb(0 0 0 / 0.35)), 0 18px 40px light-dark(rgb(15 47 93 / 0.16), rgb(0 0 0 / 0.45));
+  /* Sombras azuladas y difusas, como CIMBA (soft en reposo, lift al pasar). */
+  --shadow-pub: 0 1px 2px light-dark(rgb(16 43 87 / 0.04), rgb(0 0 0 / 0.3)), 0 8px 24px -8px light-dark(rgb(16 43 87 / 0.12), rgb(0 0 0 / 0.4));
+  --shadow-pub-elevada: 0 2px 4px light-dark(rgb(16 43 87 / 0.05), rgb(0 0 0 / 0.35)), 0 18px 40px -14px light-dark(rgb(16 43 87 / 0.22), rgb(0 0 0 / 0.5));
+  /* El brillo del botón principal amarillo. */
+  --shadow-pub-cta: 0 14px 30px -12px rgb(255 223 0 / 0.75);
+  /* Las tarjetas del sitio (CIMBA: 1.25rem). */
+  --radius-pub-tarjeta: 1.25rem;
 }
 
 /*
@@ -281,6 +287,14 @@
   .sitio-publico {
     color-scheme: light dark;
     color: var(--color-pub-texto);
+    /* Plus Jakarta Sans, la de CIMBA Ciudadano (26/11/2026), solo en el sitio
+       público: la app interna sigue con Inter. La importa el layout de (publico). */
+    font-family: "Plus Jakarta Sans Variable", var(--font-sans);
+  }
+  /* La selección de texto amarilla, con la tinta encima (como CIMBA). */
+  .sitio-publico ::selection {
+    background: var(--color-amarillo);
+    color: #102b57;
   }
   .sitio-publico[data-tema="claro"] {
     color-scheme: light;
@@ -338,16 +352,23 @@
         );
     }
   }
-  /* Un filete celeste que se apaga hacia los costados: cierra el hero y las bandas. */
-  .filete-celeste {
-    position: absolute;
-    inset: auto 0 0 0;
-    height: 1px;
-    background: linear-gradient(to right, transparent, rgb(50 178 246 / 0.7), transparent);
-    pointer-events: none;
+
+  /*
+   * La "hoja" de CIMBA Ciudadano (26/11/2026): un pétalo amarillo inclinado,
+   * la viñeta de los antetítulos y de los títulos de página. Decorativa
+   * (aria-hidden): no es texto, así que no tiene contraste que cumplir.
+   */
+  .hoja {
+    display: inline-block;
+    flex: none;
+    width: 1.6rem;
+    height: 0.95rem;
+    background: var(--color-amarillo);
+    border-radius: 0.95rem 0.15rem 0.95rem 0.15rem;
+    transform: skewX(-12deg);
   }
 
-  /* El antetítulo: mayúsculas espaciadas con un filete delante, como un rótulo. */
+  /* El antetítulo: mayúsculas espaciadas con la hoja delante. */
   .antetitulo-publico {
     display: inline-flex;
     align-items: center;
@@ -361,10 +382,12 @@
   }
   .antetitulo-publico::before {
     content: "";
-    width: 1.5rem;
-    height: 2px;
-    border-radius: 9999px;
-    background: currentColor;
+    flex: none;
+    width: 1.25rem;
+    height: 0.75rem;
+    border-radius: 0.75rem 0.12rem 0.75rem 0.12rem;
+    background: var(--color-amarillo);
+    transform: skewX(-12deg);
   }
 
   /*

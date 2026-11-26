@@ -1085,8 +1085,8 @@ el DOM (nada de paneles dibujados sobre las fotos).
      contenido en el celular: `hero-landing` bajo `.velo-hero` (parejo en el
      celular; sólido en la mitad izquierda y más liviano a la derecha en
      escritorio), "Municipalidad de San Miguel de Tucumán", el `h1`
-     ("CementerIA" y "Dirección de Cementerios"), el filete amarillo, la
-     bajada, "Consultá tu trámite" (primario) y "Ver trámites" (borde blanco)
+     ("CementerIA" y "Dirección de Cementerios"), la bajada, "Consultá tu
+     trámite" (amarillo, desde el 26/11/2026) y "Ver trámites" (borde blanco)
      y "Imagen ilustrativa generada con IA."
   2. **Accesos** (`nav` "Accesos rápidos"): las seis páginas en tarjetas
      opacas que se apoyan en el borde del hero (ícono en un círculo
@@ -1108,12 +1108,50 @@ el DOM (nada de paneles dibujados sobre las fotos).
      frecuentes".
 - **Páginas internas** (`PaginaInterna`): una banda con la foto de la página
   (`FOTO_BANDA` en `publico.tsx`, la imagen principal) bajo `.velo-banda`,
-  con las migas, el `h1`, el filete y la bajada en blanco; el contenido sobre
+  con las migas, el `h1` (con la hoja) y la bajada en blanco, y las curvas al pie; el contenido sobre
   `pub-fondo` (tarjetas `pub-superficie`); "También te puede servir" sobre
   `pub-seccion`. El contenido de cada página no cambió (`landing.tsx`).
 - **Pie** (`pub-pie`): el logo, el wordmark, la Dirección y la
   Municipalidad, las seis páginas, la DIA e "Ingreso del personal".
 - **Contenedor**: `max-w-6xl`, 16 → 24 px de margen; secciones de 56 → 80 px.
+
+### Estética CIMBA Ciudadano (26/11/2026)
+
+El sitio público toma la estética de CIMBA Ciudadano (el portal vial de la
+Municipalidad; plugin `estetica-cimba` de la biblioteca de la organización),
+para que las páginas municipales se vean de la misma familia. **Solo el sitio
+público**: la app interna no cambia (sigue con Inter y su densidad). La paleta
+del kit ya era casi la de CIMBA, así que es un ajuste, no un rediseño:
+
+- **Tipografía**: Plus Jakarta Sans (`@fontsource-variable/plus-jakarta-sans`,
+  importada en `src/app/(publico)/layout.tsx` y aplicada en `.sitio-publico`).
+- **La "hoja"** (`.hoja` en `globals.css`): el pétalo amarillo inclinado
+  delante de los antetítulos (`.antetitulo-publico::before`), del antetítulo
+  del hero y del `h1` de las internas. Reemplaza al filete amarillo y al
+  filete de línea de los antetítulos. Decorativa (`aria-hidden`).
+- **Curvas** (`CurvasInferiores` en `publico.tsx`): celeste, amarilla y una
+  del color de la página (`fill-pub-fondo`, se adapta al modo oscuro) al pie
+  del hero y de las bandas de las internas. Reemplazan al filete celeste. El
+  pie lleva una onda amarilla arriba.
+- **Botón principal amarillo**: "Consultá tu trámite" del hero, `amarillo`
+  con la tinta `#102B57` encima (9,8:1) y brillo (`shadow-pub-cta`); uno solo
+  por pantalla. "Ver trámites", con borde blanco de 2 px que se rellena al pasar.
+- **Formas**: botones redondos (`rounded-full`: los del sitio, los de la barra,
+  "Saltar al contenido", que pasa a amarillo, y el de la consulta), tarjetas de
+  1,25 rem (`rounded-pub-tarjeta`), campos de la consulta `rounded-xl`.
+- **Tokens en claro**: la tinta de CIMBA (`pub-texto` #102B57,
+  `pub-texto-secundario` #4A5F80), `pub-borde` #DFE7F3, `pub-fondo` #F4F7FC y
+  sombras azuladas más difusas. El oscuro no cambia.
+- **Selección de texto** amarilla con la tinta encima.
+
+Lo que **no** se tomó, y por qué: la librería `motion` (las entradas siguen
+con CSS, `aparecer`), el contenedor de 88 rem y los 80–112 px entre secciones
+(el sitio mantiene su ritmo), las tarjetas tonales pastel (los accesos siguen
+con el ícono en un círculo `primario`) y el glifo de CIMBA (es de otro producto).
+
+Contrastes nuevos en claro (medidos): texto 13,95:1 sobre superficie y
+12,99:1 sobre fondo; secundario 6,48:1 sobre superficie, 6,04:1 sobre fondo,
+5,73:1 sobre `pub-chip` y 5,81:1 sobre `pub-tinte`.
 
 ### Tokens del sitio público (claro / oscuro)
 
@@ -1123,13 +1161,13 @@ los usa.
 
 | Token | Claro | Oscuro | Uso |
 |---|---|---|---|
-| `pub-fondo` | #F4F7FB | #07111F | Fondo de la página y de las secciones alternas |
+| `pub-fondo` | #F4F7FC | #07111F | Fondo de la página y de las secciones alternas |
 | `pub-seccion` | #FFFFFF | #0B182C | Secciones blancas del inicio, invitaciones |
 | `pub-superficie` | #FFFFFF | #0F1F38 | Tarjetas y campos |
-| `pub-texto` / `-secundario` | #172B4D / #4A5568 | #E8EEF7 / #B3C2D6 | Texto |
+| `pub-texto` / `-secundario` | #102B57 / #4A5F80 | #E8EEF7 / #B3C2D6 | Texto |
 | `pub-titulo` | #0F2F5D | #FFFFFF | Títulos |
 | `pub-enlace` | #0B53CC | #8ECBFF | Enlaces, íconos y antetítulos |
-| `pub-borde` / `-control` | #D5DEEA / #7C8798 | #8EB6E8 al 22 % / #7F93B0 | Bordes |
+| `pub-borde` / `-control` | #DFE7F3 / #7C8798 | #8EB6E8 al 22 % / #7F93B0 | Bordes |
 | `pub-foco` | #006BFF | #5CC8FF | Anillo de foco |
 | `pub-tinte` / `pub-chip` | #EEF3FA / #E8F2FF | #16294A / celeste al 14 % | Cabecera de tabla, cajitas |
 | `pub-barra` | #0F2F5D | #08142A | Barra y su menú |

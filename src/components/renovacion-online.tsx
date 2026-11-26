@@ -21,11 +21,11 @@ import { RENOVACION_ONLINE } from "@/lib/presentacion/sitio-publico";
 const FOCO = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pub-foco";
 
 const BOTON_BASE =
-  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-control border px-4 py-2 text-[0.9375rem] font-semibold transition-colors duration-150";
+  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border px-4 py-2 text-[0.9375rem] font-semibold transition-colors duration-150";
 const BOTON_PRIMARIO = `${BOTON_BASE} ${FOCO} border-primario bg-primario text-white hover:border-primario-oscuro hover:bg-primario-oscuro`;
 const BOTON_DESHABILITADO = `${BOTON_BASE} cursor-not-allowed border-pub-borde-control bg-pub-chip text-pub-texto-secundario`;
 const BOTON_SECUNDARIO = `${BOTON_BASE} ${FOCO} border-pub-borde-control bg-pub-superficie text-pub-titulo hover:border-pub-enlace hover:bg-pub-chip`;
-const TARJETA = "rounded-2xl border border-pub-borde bg-pub-superficie";
+const TARJETA = "rounded-pub-tarjeta border border-pub-borde bg-pub-superficie";
 const ENLACE = `rounded-sm font-semibold text-pub-enlace underline underline-offset-2 ${FOCO}`;
 const CASILLA = `mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-primario)] ${FOCO}`;
 

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+// Plus Jakarta Sans (26/11/2026, la de CIMBA Ciudadano): solo el sitio público; globals.css la aplica en .sitio-publico.
+import "@fontsource-variable/plus-jakarta-sans";
 import { PiePublico, SaltarAlContenido } from "@/components/publico";
 import { MiguePublico } from "@/components/migue/migue-publico";
 import { ScriptTema } from "@/components/tema-publico";

@@ -96,7 +96,7 @@ export function SaltarAlContenido() {
   return (
     <a
       href="#contenido"
-      className="sr-only rounded-control bg-white px-3 py-2 text-sm font-medium text-institucional focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario"
+      className="sr-only rounded-full bg-amarillo px-4 py-2 text-sm font-bold text-[#102b57] focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario"
     >
       Saltar al contenido
     </a>
@@ -107,7 +107,7 @@ const CLASE_ENLACE_BARRA = `whitespace-nowrap rounded-control px-2.5 py-2 text-s
 /** La página actual: blanca, en negrita, con fondo y el subrayado amarillo. */
 const ENLACE_ACTUAL = "rounded-b-none bg-white/12 font-semibold text-white shadow-[inset_0_-2px_0_var(--color-amarillo)]";
 /** Los botones chicos de la barra (el modo, el menú): borde claro sobre el azul. */
-const BOTON_BARRA = `min-h-10 items-center gap-2 rounded-control border border-white/35 text-sm font-semibold text-white transition-colors duration-150 hover:bg-white/10 ${FOCO_OSCURO}`;
+const BOTON_BARRA = `min-h-10 items-center gap-2 rounded-full border border-white/35 text-sm font-semibold text-white transition-colors duration-150 hover:bg-white/10 ${FOCO_OSCURO}`;
 
 function claseEnlaceBarra(actual: boolean, destacada: boolean): string {
   if (actual) return `${CLASE_ENLACE_BARRA} ${ENLACE_ACTUAL}`;
@@ -154,7 +154,7 @@ export function BarraPublica({ actual }: { actual: RutaPublica }) {
           <Link
             href="/login"
             prefetch={false}
-            className={`hidden min-h-10 items-center gap-2 rounded-control bg-white px-3.5 text-[0.8125rem] font-semibold text-institucional shadow-xs transition-colors duration-150 hover:bg-superficie-azul xl:inline-flex ${FOCO_OSCURO}`}
+            className={`hidden min-h-10 items-center gap-2 rounded-full bg-white px-4 text-[0.8125rem] font-semibold text-institucional shadow-xs transition-colors duration-150 hover:bg-superficie-azul xl:inline-flex ${FOCO_OSCURO}`}
           >
             <LogIn className="h-4 w-4 text-primario" aria-hidden="true" />
             Ingreso del personal
@@ -189,6 +189,27 @@ export function BarraPublica({ actual }: { actual: RutaPublica }) {
         </div>
       </div>
     </header>
+  );
+}
+
+/**
+ * Las tres curvas de CIMBA Ciudadano (26/11/2026) al pie del hero y de las
+ * bandas de las internas: celeste, amarilla y una del color de la página, que
+ * funde la banda con lo que sigue (en claro y en oscuro). Decorativas.
+ */
+export function CurvasInferiores({ className = "h-16 sm:h-24" }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      className={`pointer-events-none absolute inset-x-0 -bottom-px w-full ${className}`}
+      viewBox="0 0 1440 120"
+      preserveAspectRatio="none"
+    >
+      <path d="M0 62C320 104 700 112 1040 76c160-17 290-40 400-62v34C1300 76 1150 98 1000 106 680 124 330 112 0 82z" className="fill-celeste" />
+      <path d="M0 80c330 34 690 44 1020 14 160-15 300-36 420-58v30c-130 26-260 44-410 56C700 146 330 132 0 96z" className="fill-amarillo" />
+      <path d="M0 94c330 32 700 40 1030 12 150-13 290-32 410-54V120H0z" className="fill-pub-fondo" />
+    </svg>
   );
 }
 
@@ -249,15 +270,18 @@ function EncabezadoInterno({
     <div className="relative isolate overflow-hidden bg-institucional">
       <FotoDeFondo foto={FOTO_BANDA[ruta]} sizes="100vw" prioridad className="-z-10" />
       <div aria-hidden="true" className="velo-banda -z-10" />
-      <div className={`${CONTENEDOR_PUBLICO} py-10 sm:py-14 lg:py-16`}>
+      {/* Abajo, lugar para las curvas: la bajada no queda debajo de ellas. */}
+      <div className={`${CONTENEDOR_PUBLICO} pb-16 pt-10 sm:pb-24 sm:pt-14 lg:pb-28 lg:pt-16`}>
         <div className="max-w-3xl motion-safe:animate-aparecer">
           <MigasDePan etiqueta={etiqueta} seccion={seccion} />
-          <h1 className="mt-4 text-balance text-[1.875rem] font-extrabold leading-tight tracking-tight text-white sm:text-[2.5rem]">{titulo}</h1>
-          <span aria-hidden="true" className="mt-3 block h-1 w-14 rounded-full bg-amarillo" />
-          <p className="mt-3 max-w-[62ch] text-pretty text-[0.9375rem] font-medium text-[#e6eef9] sm:text-base">{bajada}</p>
+          <h1 className="mt-4 text-balance text-[1.875rem] font-extrabold leading-tight tracking-[-0.02em] text-white sm:text-[2.5rem]">
+            <span aria-hidden="true" className="hoja mr-3 align-middle" />
+            {titulo}
+          </h1>
+          <p className="mt-4 max-w-[62ch] text-pretty text-[0.9375rem] font-medium text-[#e6eef9] sm:text-base">{bajada}</p>
         </div>
       </div>
-      <span aria-hidden="true" className="filete-celeste" />
+      <CurvasInferiores className="h-12 sm:h-20" />
     </div>
   );
 }
@@ -278,7 +302,7 @@ function Invitaciones({ desde }: { desde: RutaInterna }) {
               <li key={ruta}>
                 <Link
                   href={ruta}
-                  className={`tarjeta-enlace group flex h-full items-center gap-3.5 rounded-2xl border border-pub-borde bg-pub-superficie p-4 shadow-pub hover:border-pub-enlace ${FOCO_PUBLICO}`}
+                  className={`tarjeta-enlace group flex h-full items-center gap-3.5 rounded-pub-tarjeta border border-pub-borde bg-pub-superficie p-4 shadow-pub hover:border-pub-enlace ${FOCO_PUBLICO}`}
                 >
                   <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primario text-white">
                     <Icono className="h-5 w-5" />
@@ -349,8 +373,12 @@ export function PaginaInterna({
  */
 export function PiePublico() {
   return (
-    <footer className="bg-pub-pie text-sm text-institucional-texto">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[auto_1fr] md:gap-16">
+    <footer className="relative bg-pub-pie text-sm text-institucional-texto">
+      {/* La onda amarilla de CIMBA en el borde de arriba (decorativa). */}
+      <svg aria-hidden="true" focusable="false" className="pointer-events-none absolute inset-x-0 top-0 h-5 w-full" viewBox="0 0 1440 24" preserveAspectRatio="none">
+        <path d="M0 0c450 14 1000 14 1440-2v6C1000 20 450 20 0 6z" className="fill-amarillo" />
+      </svg>
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-10 pt-14 sm:px-6 md:grid-cols-[auto_1fr] md:gap-16">
         <div className="space-y-3">
           <LogoMunicipal alto={40} />
           <p>

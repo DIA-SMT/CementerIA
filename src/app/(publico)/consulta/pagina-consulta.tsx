@@ -21,7 +21,7 @@ export function PaginaConsulta({ numeroInicial, leerFragmento }: { numeroInicial
           </h2>
           <ol className="mt-6 grid gap-3">
             {PASOS_CONSULTA.map((p, i) => (
-              <li key={p.titulo} className="flex items-start gap-3.5 rounded-2xl border border-pub-borde bg-pub-superficie p-4 shadow-pub">
+              <li key={p.titulo} className="flex items-start gap-3.5 rounded-pub-tarjeta border border-pub-borde bg-pub-superficie p-4 shadow-pub">
                 <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primario font-mono text-lg font-extrabold text-white">
                   {i + 1}
                 </span>

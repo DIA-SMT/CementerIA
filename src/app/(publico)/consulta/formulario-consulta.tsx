@@ -13,7 +13,7 @@ import type { TramitePublico } from "@/lib/dominio/publico/consulta";
  * tokens del sitio público: sirven en claro y en oscuro.
  */
 const CLASE_CAMPO =
-  "w-full min-h-10 rounded-control border border-pub-borde-control bg-pub-superficie px-3 py-2 text-sm text-pub-texto shadow-xs " +
+  "w-full min-h-10 rounded-xl border border-pub-borde-control bg-pub-superficie px-3 py-2 text-sm text-pub-texto shadow-xs " +
   "placeholder:text-pub-texto-secundario transition-colors duration-150 hover:border-pub-texto-secundario " +
   "focus-visible:border-pub-foco focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pub-foco " +
   "aria-invalid:border-pub-error aria-invalid:bg-pub-error-fondo";
@@ -145,7 +145,7 @@ export function FormularioConsulta({
             Las 8 letras y números del comprobante, con o sin guion.
           </p>
         </div>
-        <button type="submit" disabled={pendiente} className={`${CLASE_BOTON_PRIMARIO} min-h-11 w-full text-[0.9375rem]`}>
+        <button type="submit" disabled={pendiente} className={`${CLASE_BOTON_PRIMARIO} min-h-11 w-full rounded-full! text-[0.9375rem]`}>
           <Search className="h-4 w-4" aria-hidden="true" />
           {pendiente ? "Consultando…" : "Consultar"}
         </button>

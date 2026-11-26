@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Clock3, ExternalLink, FileText, MapPin, Megaphone, Phone, Search, Users } from "lucide-react";
 import { Wordmark } from "@/components/marca-municipal";
-import { CONTENEDOR_PUBLICO as CONTENEDOR, FOCO_OSCURO, FOCO_PUBLICO as FOCO, FotoDeFondo, ICONOS_PAGINAS, type FotoKit } from "@/components/publico";
+import { CONTENEDOR_PUBLICO as CONTENEDOR, CurvasInferiores, FOCO_OSCURO, FOCO_PUBLICO as FOCO, FotoDeFondo, ICONOS_PAGINAS, type FotoKit } from "@/components/publico";
 import type { DatosLanding } from "@/lib/dominio/publico/landing";
 import type { CementerioPublico, ContactoSitio, ContenidoSitioPublico, FechaRecorridoPublica, ImagenSitio, RecorridoPublico } from "@/lib/dominio/sitio";
 import { ilustrativasDe } from "@/lib/dominio/sitio/imagenes";
@@ -41,13 +41,13 @@ import {
  * (React lo escapa): nada de HTML ni Markdown.
  */
 
-const BOTON_BASE = "inline-flex min-h-10 items-center gap-1.5 rounded-control border px-3.5 py-2 text-sm font-semibold transition-colors duration-150";
+const BOTON_BASE = "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-semibold transition-colors duration-150";
 const BOTON = `${BOTON_BASE} ${FOCO}`;
 const BOTON_PRIMARIO = `${BOTON} border-primario bg-primario text-white hover:border-primario-oscuro hover:bg-primario-oscuro`;
 const BOTON_SECUNDARIO = `${BOTON} border-pub-borde-control bg-pub-superficie text-pub-titulo hover:border-pub-enlace hover:bg-pub-chip`;
 const TITULO_TARJETA = "text-[1.1875rem] font-bold text-pub-titulo";
 /** Una tarjeta: opaca, con borde y sombra suave. */
-const TARJETA = "rounded-2xl border border-pub-borde bg-pub-superficie";
+const TARJETA = "rounded-pub-tarjeta border border-pub-borde bg-pub-superficie";
 /** Un enlace dentro del texto. */
 const ENLACE = `rounded-sm text-pub-enlace underline underline-offset-2 ${FOCO}`;
 /** El `h2` de cada sección del inicio. */
@@ -298,26 +298,29 @@ export function Hero() {
         className={`${CONTENEDOR} flex flex-1 flex-col justify-center pb-28 pt-14 sm:pb-32 sm:pt-20 lg:pb-36 lg:pt-12`}
       >
         <div className="max-w-[36rem]">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-white motion-safe:animate-aparecer">Municipalidad de San Miguel de Tucumán</p>
+          <p className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.16em] text-white motion-safe:animate-aparecer">
+            <span aria-hidden="true" className="hoja h-3 w-5" />
+            Municipalidad de San Miguel de Tucumán
+          </p>
           <h1 id="titulo-inicio" className="mt-4 text-white motion-safe:animate-aparecer motion-safe:[animation-delay:60ms]">
             <Wordmark className="block text-[3.25rem] leading-[0.95] sm:text-7xl lg:text-[5.25rem]" />{" "}
             <span className="mt-2 block text-[1.625rem] font-semibold leading-tight tracking-tight sm:text-[2.25rem] lg:text-[2.5rem]">Dirección de Cementerios</span>
           </h1>
-          <span aria-hidden="true" className="mt-5 block h-1 w-16 rounded-full bg-amarillo" />
           <p className="mt-5 max-w-[46ch] text-pretty text-base font-medium text-[#e6eef9] motion-safe:animate-aparecer motion-safe:[animation-delay:120ms] sm:text-lg">
             Horarios de visita, recorridos por el patrimonio, trámites y seguimiento de expedientes, en un solo lugar.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3 motion-safe:animate-aparecer motion-safe:[animation-delay:180ms]">
             <Link
               href="/consulta"
-              className={`inline-flex min-h-12 items-center gap-2 rounded-full bg-primario px-6 text-[0.9375rem] font-semibold text-white shadow-[0_8px_24px_rgb(0_107_255/0.35)] transition-colors duration-150 hover:bg-primario-oscuro ${FOCO_OSCURO}`}
+              // El único amarillo protagonista de la página (CIMBA): tinta encima, con brillo.
+              className={`inline-flex min-h-12 items-center gap-2 rounded-full bg-amarillo px-6 text-[0.9375rem] font-bold text-[#102b57] shadow-pub-cta transition-transform duration-150 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 ${FOCO_OSCURO}`}
             >
               <Search className="h-4 w-4" aria-hidden="true" />
               Consultá tu trámite
             </Link>
             <Link
               href="/tramites"
-              className={`inline-flex min-h-12 items-center gap-2 rounded-full border border-white/70 px-6 text-[0.9375rem] font-semibold text-white transition-colors duration-150 hover:bg-white/10 ${FOCO_OSCURO}`}
+              className={`inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-white/85 px-6 text-[0.9375rem] font-bold text-white transition-colors duration-150 hover:bg-white hover:text-institucional ${FOCO_OSCURO}`}
             >
               <FileText className="h-4 w-4" aria-hidden="true" />
               Ver trámites
@@ -326,7 +329,7 @@ export function Hero() {
           <p className="mt-6 text-xs text-institucional-texto">Imagen ilustrativa generada con IA.</p>
         </div>
       </div>
-      <span aria-hidden="true" className="filete-celeste" />
+      <CurvasInferiores className="h-20 sm:h-28" />
     </section>
   );
 }
@@ -349,7 +352,7 @@ export function AccesosYNovedades({ novedades }: { novedades: ContenidoSitioPubl
               <li key={ruta}>
                 <Link
                   href={ruta}
-                  className={`tarjeta-enlace group flex h-full items-start gap-4 rounded-2xl border p-5 shadow-pub-elevada ${
+                  className={`tarjeta-enlace group flex h-full items-start gap-4 rounded-pub-tarjeta border p-5 shadow-pub-elevada ${
                     destacada ? `border-white/10 bg-pub-banda ${FOCO_OSCURO}` : `border-pub-borde bg-pub-superficie hover:border-pub-enlace ${FOCO}`
                   }`}
                 >
@@ -491,7 +494,7 @@ export function BandaConsulta() {
         </div>
         <ol className="mt-10 grid gap-4 md:grid-cols-3">
           {PASOS_CONSULTA.map((p, i) => (
-            <li key={p.titulo} className="flex items-start gap-3.5 rounded-2xl border border-white/12 bg-white/[0.06] p-4">
+            <li key={p.titulo} className="flex items-start gap-3.5 rounded-pub-tarjeta border border-white/12 bg-white/[0.06] p-4">
               <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primario font-mono text-lg font-extrabold text-white ring-4 ring-primario/25">
                 {i + 1}
               </span>
