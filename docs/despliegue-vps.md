@@ -74,6 +74,9 @@ Las demás se copian de Vercel tal cual: `CLAVE_POLITICA=estricta`,
 `CIDITUC_HABILITADO=0`, `ADJUNTOS_ALMACEN=supabase`, `SUPABASE_URL` y, si están,
 las de Migue (`OPENROUTER_API_KEY`, `MIGUE_API_KEY`, `MIGUE_DASHBOARD_URL`, …).
 `PERFILES_PRUEBA_CUILS`, solo si todavía se está probando.
+`RENOVACION_ONLINE_URL` y `DIM_URL` (opcionales, https), cuando la Dirección
+tenga los enlaces de la renovación online (`.env.example`); se toman con
+`pm2 reload cementeria`, sin recompilar.
 
 No van: `NODE_ENV` (la pone pm2), `TZ` (también), `ADJUNTOS_DIR`,
 `MIGRATE_DATABASE_URL`, `SUPABASE_ADMIN_URL`, `ADMIN_INICIAL_*`,

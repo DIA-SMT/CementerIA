@@ -192,8 +192,12 @@ export function BarraPublica({ actual }: { actual: RutaPublica }) {
   );
 }
 
-/** "Inicio › Recorridos": la última, la página actual (sin enlace). Sobre la banda con velo. */
-function MigasDePan({ etiqueta }: { etiqueta: string }) {
+/**
+ * "Inicio › Recorridos": la última, la página actual (sin enlace). Sobre la
+ * banda con velo. En una subpágina ("Inicio › Trámites › Renovación online"),
+ * la sección del medio es un enlace.
+ */
+function MigasDePan({ etiqueta, seccion }: { etiqueta: string; seccion?: { ruta: RutaInterna; etiqueta: string } }) {
   return (
     <nav aria-label="Migas de pan">
       <ol className="flex flex-wrap items-center gap-x-1.5 text-sm text-institucional-texto">
@@ -202,6 +206,14 @@ function MigasDePan({ etiqueta }: { etiqueta: string }) {
             Inicio
           </Link>
         </li>
+        {seccion ? (
+          <li className="flex items-center gap-x-1.5">
+            <span aria-hidden="true">›</span>
+            <Link href={seccion.ruta} className={`rounded-sm font-medium text-white underline underline-offset-2 hover:decoration-2 ${FOCO_OSCURO}`}>
+              {seccion.etiqueta}
+            </Link>
+          </li>
+        ) : null}
         <li className="flex items-center gap-x-1.5">
           <span aria-hidden="true">›</span>
           <span aria-current="page" className="font-semibold text-white">
@@ -220,14 +232,26 @@ function MigasDePan({ etiqueta }: { etiqueta: string }) {
  * en blanco. El velo asegura el contraste con cualquier foto (medido en
  * docs/diseno.md).
  */
-function EncabezadoInterno({ ruta, titulo, etiqueta, bajada }: { ruta: RutaInterna; titulo: string; etiqueta: string; bajada: string }) {
+function EncabezadoInterno({
+  ruta,
+  titulo,
+  etiqueta,
+  bajada,
+  seccion,
+}: {
+  ruta: RutaInterna;
+  titulo: string;
+  etiqueta: string;
+  bajada: string;
+  seccion?: { ruta: RutaInterna; etiqueta: string };
+}) {
   return (
     <div className="relative isolate overflow-hidden bg-institucional">
       <FotoDeFondo foto={FOTO_BANDA[ruta]} sizes="100vw" prioridad className="-z-10" />
       <div aria-hidden="true" className="velo-banda -z-10" />
       <div className={`${CONTENEDOR_PUBLICO} py-10 sm:py-14 lg:py-16`}>
         <div className="max-w-3xl motion-safe:animate-aparecer">
-          <MigasDePan etiqueta={etiqueta} />
+          <MigasDePan etiqueta={etiqueta} seccion={seccion} />
           <h1 className="mt-4 text-balance text-[1.875rem] font-extrabold leading-tight tracking-tight text-white sm:text-[2.5rem]">{titulo}</h1>
           <span aria-hidden="true" className="mt-3 block h-1 w-14 rounded-full bg-amarillo" />
           <p className="mt-3 max-w-[62ch] text-pretty text-[0.9375rem] font-medium text-[#e6eef9] sm:text-base">{bajada}</p>
@@ -279,14 +303,38 @@ function Invitaciones({ desde }: { desde: RutaInterna }) {
  * página marcada y, en `<main>`, la banda con la foto (migas, `h1` y bajada),
  * el contenido sobre `pub-fondo` y las invitaciones. `bajada` reemplaza la de
  * PAGINAS_PUBLICAS cuando la página la arma con sus datos.
+ *
+ * `subpagina`: una página dentro de la sección `ruta` (por ejemplo
+ * /tramites/renovacion-online). La barra marca la sección, las migas la
+ * enlazan y el `h1`, la etiqueta y la bajada son los de la subpágina.
  */
-export function PaginaInterna({ ruta, bajada, children }: { ruta: RutaInterna; bajada?: string; children: React.ReactNode }) {
+export function PaginaInterna({
+  ruta,
+  bajada,
+  subpagina,
+  children,
+}: {
+  ruta: RutaInterna;
+  bajada?: string;
+  subpagina?: { etiqueta: string; titulo: string; bajada: string };
+  children: React.ReactNode;
+}) {
   const pagina = PAGINAS_PUBLICAS[ruta];
   return (
     <>
       <BarraPublica actual={ruta} />
       <main id="contenido" tabIndex={-1} className="flex-1 focus:outline-none">
-        <EncabezadoInterno ruta={ruta} titulo={pagina.titulo} etiqueta={pagina.etiqueta} bajada={bajada ?? pagina.bajada} />
+        {subpagina ? (
+          <EncabezadoInterno
+            ruta={ruta}
+            titulo={subpagina.titulo}
+            etiqueta={subpagina.etiqueta}
+            bajada={subpagina.bajada}
+            seccion={{ ruta, etiqueta: pagina.etiqueta }}
+          />
+        ) : (
+          <EncabezadoInterno ruta={ruta} titulo={pagina.titulo} etiqueta={pagina.etiqueta} bajada={bajada ?? pagina.bajada} />
+        )}
         <div className={`${CONTENEDOR_PUBLICO} py-8 sm:py-12`}>{children}</div>
         <Invitaciones desde={ruta} />
       </main>

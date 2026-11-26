@@ -97,6 +97,42 @@ export const PASOS_CONSULTA: ReadonlyArray<{ titulo: string; texto: string }> = 
   { titulo: "Lo consultás acá o con el QR", texto: "Escribí el número y el código, o escaneá el QR del comprobante con el celular." },
 ];
 
+/**
+ * La renovación de sepultura online (26/11/2026): la pantalla previa que pidió
+ * la Dirección ("Requisitos previos iniciar trámite renovación online"), en
+ * /tramites/renovacion-online. El formulario está fuera de CementerIA
+ * (RENOVACION_ONLINE_URL, src/lib/entorno.ts): sin él, la página no existe.
+ * Los textos son los del pedido, en el tono del sitio.
+ */
+export const RENOVACION_ONLINE = {
+  ruta: "/tramites/renovacion-online",
+  etiqueta: "Renovación online",
+  titulo: "Renovación de sepultura online",
+  bajada: "Antes de empezar, fijate que tengas todo lo que vas a necesitar: el formulario te lo pide en formato digital.",
+  /** En /tramites, en la tarjeta de Renovación. */
+  invitacion: "La renovación de una sepultura también se puede iniciar online, con tu usuario de CIDITuc.",
+  requisitos: [
+    {
+      titulo: "Registro en CIDITuc",
+      detalle: "Estar registrado y con usuario activo en Ciudadano Digital Tucumán (CIDITuc): con él se inicia la gestión.",
+    },
+    {
+      titulo: "Documento Nacional de Identidad (DNI)",
+      detalle: "Una foto o un escaneo legible del frente y del dorso del DNI vigente del titular.",
+    },
+    {
+      titulo: "Comprobante de conservación (últimos 5 años)",
+      detalle: "El estado de cuenta que acredite que están pagos los últimos 5 años de conservación.",
+    },
+  ],
+  /** WhatsApp de atención y solicitudes, para pedir el comprobante del punto 3. */
+  whatsapp: "381-6462344",
+  /** El mensaje que deja escrito el enlace de WhatsApp: sin datos de nadie. */
+  mensajeWhatsapp: "Hola. Quiero pedir el estado de cuenta de conservación de los últimos 5 años para renovar una sepultura.",
+  declaracion:
+    "Declaro estar registrado en CIDITuc y tener toda la documentación requerida en formato digital para iniciar la validación de mi renovación.",
+} as const;
+
 /** El nombre del sitio: el final del `<title>` de cada página interna (lo agrega el layout de `(publico)`). */
 export const TITULO_SITIO = "Cementerios de San Miguel de Tucumán";
 

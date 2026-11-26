@@ -71,6 +71,14 @@ const ESQUEMA = z.object({
   // Participativo. Sin las dos, no se reporta.
   MIGUE_API_KEY: z.string().min(8, "no parece una clave del tablero").optional(),
   MIGUE_DASHBOARD_URL: z.url({ protocol: /^https?$/, error: "tiene que ser una URL http(s)" }).optional(),
+  // Renovación de sepultura online (26/11/2026): la página previa de
+  // /tramites/renovacion-online lleva al formulario que la Dirección tiene
+  // fuera de CementerIA. Sin RENOVACION_ONLINE_URL la página no existe (404) y
+  // /tramites no la ofrece. DIM_URL, opcional: "la página de la DIM" para pedir
+  // el estado de cuenta de conservación. Las dos son enlaces para el vecino:
+  // solo https.
+  RENOVACION_ONLINE_URL: z.url({ protocol: /^https$/, error: "tiene que ser una URL https" }).optional(),
+  DIM_URL: z.url({ protocol: /^https$/, error: "tiene que ser una URL https" }).optional(),
 });
 
 export type PoliticaClave = "estricta" | "libre";
@@ -106,6 +114,11 @@ export interface Entorno {
   perfilesPrueba: ReadonlySet<string>;
   /** Migue, el asistente con IA (src/lib/migue/). */
   migue: ConfigMigue;
+  /**
+   * La renovación de sepultura online (RENOVACION_ONLINE_URL y DIM_URL), o
+   * null si no está configurada: entonces /tramites/renovacion-online no existe.
+   */
+  renovacionOnline: { formularioUrl: string; dimUrl: string | null } | null;
 }
 
 /**
@@ -293,6 +306,7 @@ export function leerEntorno(fuente: Readonly<Record<string, string | undefined>>
       tablero:
         e.MIGUE_API_KEY && e.MIGUE_DASHBOARD_URL ? { clave: e.MIGUE_API_KEY, url: e.MIGUE_DASHBOARD_URL.replace(/\/+$/, "") } : null,
     },
+    renovacionOnline: e.RENOVACION_ONLINE_URL ? { formularioUrl: e.RENOVACION_ONLINE_URL, dimUrl: e.DIM_URL ?? null } : null,
   };
 }
 

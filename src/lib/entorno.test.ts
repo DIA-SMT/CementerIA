@@ -273,6 +273,30 @@ describe("leerEntorno: Migue (02/11/2026)", () => {
   });
 });
 
+describe("leerEntorno: renovación online (26/11/2026)", () => {
+  it("sin RENOVACION_ONLINE_URL no hay renovación online, aunque esté DIM_URL", () => {
+    expect(leerEntorno({ SESSION_SECRET: SECRETO }).renovacionOnline).toBeNull();
+    expect(leerEntorno({ SESSION_SECRET: SECRETO, DIM_URL: "https://dim.ejemplo.test/" }).renovacionOnline).toBeNull();
+  });
+
+  it("con el formulario, y la DIM si está", () => {
+    expect(leerEntorno({ SESSION_SECRET: SECRETO, RENOVACION_ONLINE_URL: "https://tramites.ejemplo.test/renovacion" }).renovacionOnline).toEqual({
+      formularioUrl: "https://tramites.ejemplo.test/renovacion",
+      dimUrl: null,
+    });
+    expect(
+      leerEntorno({ SESSION_SECRET: SECRETO, RENOVACION_ONLINE_URL: "https://tramites.ejemplo.test/renovacion", DIM_URL: "https://dim.ejemplo.test/" })
+        .renovacionOnline,
+    ).toEqual({ formularioUrl: "https://tramites.ejemplo.test/renovacion", dimUrl: "https://dim.ejemplo.test/" });
+  });
+
+  it("solo https: son enlaces para el vecino", () => {
+    expect(
+      problemasDe(() => leerEntorno({ SESSION_SECRET: SECRETO, RENOVACION_ONLINE_URL: "http://tramites.ejemplo.test/", DIM_URL: "no es una url" })),
+    ).toEqual([expect.stringMatching(/^RENOVACION_ONLINE_URL: tiene que ser una URL https/), expect.stringMatching(/^DIM_URL: tiene que ser una URL https/)]);
+  });
+});
+
 describe("arranque (src/instrumentation.ts)", () => {
   it("validarEntornoAlIniciar exige además DATABASE_URL", () => {
     expect(problemasDe(() => validarEntornoAlIniciar({ SESSION_SECRET: SECRETO }))).toEqual([
