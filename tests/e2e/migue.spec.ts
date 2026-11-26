@@ -39,16 +39,22 @@ const burbuja = (page: Page) => page.getByRole("button", { name: "Abrir el chat 
 const panel = (page: Page) => page.getByRole("dialog", { name: "Migue" });
 
 /** En el sistema, la invitación a un recorrido ocupa el rincón de Migue: se pospone. */
-async function abrirMigue(page: Page): Promise<void> {
+async function posponerInvitacion(page: Page): Promise<void> {
   const ahoraNo = page.getByRole("complementary").getByRole("button", { name: "Ahora no" });
-  // La burbuja puede verse un instante antes de que llegue la invitación (y
-  // entonces se esconde): se espera la invitación, que en un navegador nuevo
-  // siempre aparece, y si en unos segundos no está, se sigue.
+  // La burbuja llega con el HTML del servidor y la invitación recién al
+  // hidratar, así que la burbuja puede verse un instante antes (y entonces se
+  // esconde): se espera la invitación, que en un navegador nuevo siempre
+  // aparece, y si en unos segundos no está, se sigue.
   const hayInvitacion = await ahoraNo.waitFor({ timeout: 5_000 }).then(
     () => true,
     () => false,
   );
   if (hayInvitacion) await ahoraNo.click();
+  await expect(burbuja(page)).toBeVisible();
+}
+
+async function abrirMigue(page: Page): Promise<void> {
+  await posponerInvitacion(page);
   await burbuja(page).click();
   await expect(panel(page)).toBeVisible();
   await expect(panel(page).getByRole("textbox", { name: "Escribí tu pregunta para Migue" })).toBeFocused();
@@ -252,10 +258,7 @@ test.describe("Migue en 375 px", () => {
 
   test("en la bandeja, arriba y al pie", async ({ page }) => {
     await entrarComo(page, "mesa");
-    const ahoraNo = page.getByRole("complementary").getByRole("button", { name: "Ahora no" });
-    await expect(ahoraNo.or(burbuja(page)).first()).toBeVisible();
-    if (await ahoraNo.isVisible()) await ahoraNo.click();
-    await expect(burbuja(page)).toBeVisible();
+    await posponerInvitacion(page);
     await nadaTapado(page, "bandeja, arriba", ARRIBA);
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await nadaTapado(page, "bandeja, al pie", TODO);
