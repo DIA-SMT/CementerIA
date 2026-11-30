@@ -107,6 +107,25 @@ export async function tareaPurgarIntentosConsulta(cliente: Cliente): Promise<Res
   return { borrados: Number(fila?.borrados ?? 0), duracionMs: Date.now() - inicio };
 }
 
+export interface ResumenBusquedasConcesion {
+  borradas: number;
+  duracionMs: number;
+}
+
+/**
+ * La limpieza de las búsquedas del simulador de la renovación (30/11/2026):
+ * borra las de más de 7 días (`f_purgar_busquedas_concesion()`, migración
+ * `*_concesiones`), como la de los intentos de la consulta pública y con ella.
+ * Idempotente.
+ */
+export async function tareaPurgarBusquedasConcesion(cliente: Cliente): Promise<ResumenBusquedasConcesion> {
+  const inicio = Date.now();
+  const [fila] = await conActorEn(cliente, SISTEMA_ID, "Limpieza de las búsquedas del simulador de la renovación", (tx) =>
+    tx.$queryRaw<Array<{ borradas: number }>>`SELECT public.f_purgar_busquedas_concesion() AS borradas`,
+  );
+  return { borradas: Number(fila?.borradas ?? 0), duracionMs: Date.now() - inicio };
+}
+
 export interface ResumenPurgaMigue {
   consultas: number;
   consumo: number;

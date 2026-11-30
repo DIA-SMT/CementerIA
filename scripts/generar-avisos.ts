@@ -26,7 +26,7 @@
 import { config as cargarEnv } from "dotenv";
 import { crearCliente } from "../src/lib/db/crear-cliente";
 import { esFechaValida, inicioDelDiaEnTucuman } from "../src/lib/fechas";
-import { tareaAvisos, tareaPurgarIntentosConsulta, tareaPurgarMigue } from "../src/lib/tareas/programadas";
+import { tareaAvisos, tareaPurgarBusquedasConcesion, tareaPurgarIntentosConsulta, tareaPurgarMigue } from "../src/lib/tareas/programadas";
 
 cargarEnv({ path: ".env.local", quiet: true });
 
@@ -54,6 +54,8 @@ async function main(): Promise<number> {
     log("info", "consulta_publica.intentos_purgados", { borrados: i.borrados });
     const m = await tareaPurgarMigue(cliente);
     log("info", "migue.purgado", { consultas: m.consultas, consumo: m.consumo });
+    const b = await tareaPurgarBusquedasConcesion(cliente);
+    log("info", "simulador_renovacion.busquedas_purgadas", { borradas: b.borradas });
     return 0;
   } finally {
     await cliente.$disconnect();

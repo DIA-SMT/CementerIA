@@ -4,18 +4,18 @@ import type { FechaISO } from "@/lib/fechas";
  * La búsqueda de una concesión para el simulador de la renovación
  * (30/11/2026): el vecino escribe el padrón municipal o la nomenclatura
  * catastral y ve la ubicación y el último vencimiento, sin ningún dato
- * personal. Los datos son de la DIM: hasta que esté su enlace de consulta,
- * la única fuente es la de prueba (`FUENTE_PRUEBA`, datos ficticios), y en
- * producción el simulador va sin búsqueda (se escribe la sección y el
- * vencimiento a mano).
+ * personal. Hay dos fuentes: la de prueba (`FUENTE_PRUEBA`, datos ficticios)
+ * y, desde el 30/11/2026, el registro de concesiones de nuestra base
+ * (src/lib/dominio/concesiones/, que carga la Dirección), hasta que esté el
+ * enlace de consulta de la DIM.
  *
- * Lo que tiene que cumplir la fuente de la DIM cuando llegue:
+ * Lo que cumple toda fuente (también la de la DIM, cuando llegue):
  *
  * - Devolver solo `ConcesionPublica`: nada de titular, DNI, domicilio ni
  *   correo. Esos datos se muestran recién con CIDITuc nivel 2 y si el DNI de
  *   la cuenta es el del titular (la etapa 2, que no está).
- * - Un límite de intentos por IP, como la consulta del trámite
- *   (auditoria.intentos_consulta): si no, se recorre el padrón entero.
+ * - Un límite de búsquedas por IP (la de la base: auditoria.busquedas_concesion):
+ *   si no, se recorre el padrón entero.
  * - La búsqueda por DNI no va acá: con el DNI sin CIDITuc cualquiera sabría
  *   dónde está la sepultura de otro.
  */
@@ -34,10 +34,16 @@ export interface ConcesionPublica {
   ultimoVencimiento: FechaISO;
 }
 
+export type ResultadoBusquedaConcesion =
+  | { ok: true; concesion: ConcesionPublica }
+  | { ok: false; motivo: "no_encontrada" }
+  | { ok: false; motivo: "limite"; mensaje: string };
+
 export interface FuenteConcesiones {
   /** Datos ficticios: la página lo avisa. */
   readonly prueba: boolean;
-  buscar(por: BuscarPor, valor: string): Promise<ConcesionPublica | null>;
+  /** `ip`: la de ipDeSolicitud() (src/lib/auth/red.ts), para el límite. */
+  buscar(por: BuscarPor, valor: string, ip: string | null): Promise<ResultadoBusquedaConcesion>;
 }
 
 /** "000104512", "104.512" → "104512". Solo dígitos, de 1 a 10; si no, null. */
@@ -109,8 +115,8 @@ export function fuenteEnMemoria(concesiones: readonly ConcesionPublica[], prueba
     prueba,
     async buscar(por, valor) {
       const buscado = normalizarBusqueda(por, valor);
-      if (buscado === null) return null;
-      return concesiones.find((c) => normalizarBusqueda(por, por === "padron" ? c.padron : c.nomenclatura) === buscado) ?? null;
+      const c = buscado === null ? undefined : concesiones.find((x) => normalizarBusqueda(por, por === "padron" ? x.padron : x.nomenclatura) === buscado);
+      return c ? { ok: true, concesion: c } : { ok: false, motivo: "no_encontrada" };
     },
   };
 }

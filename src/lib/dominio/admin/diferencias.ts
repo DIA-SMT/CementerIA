@@ -31,6 +31,8 @@ export const ETIQUETA_TABLA: Record<string, string> = {
   sitio_preguntas: "Sitio: pregunta frecuente",
   // 30/10/2026 (*_sitio_fotos).
   sitio_fotos: "Sitio: foto",
+  // 30/11/2026 (*_concesiones): el registro del simulador de la renovación.
+  concesiones: "Concesión",
 };
 
 export const ETIQUETA_OPERACION: Record<string, string> = { I: "Alta", U: "Cambio", D: "Baja" };
@@ -104,6 +106,16 @@ const ETIQUETA_COLUMNA: Record<string, string> = {
   sha256: "SHA-256",
   subida_por: "Subida por",
   actualizado_en: "Actualizado el",
+  // Concesiones (30/11/2026).
+  tipo_monumento_id: "Tipo de monumento",
+  padron: "Padrón",
+  padron_norm: "Padrón (normalizado)",
+  nomenclatura: "Nomenclatura",
+  nomenclatura_norm: "Nomenclatura (normalizada)",
+  seccion: "Sección",
+  lote: "Lote",
+  numero: "Número",
+  ultimo_vencimiento: "Último vencimiento",
 };
 
 /** Columnas que no dicen nada al leer el cambio (la clave, que ya está en "Registro"). */
@@ -249,6 +261,8 @@ export function descripcionRegistro(tabla: string, registroId: string, antes: un
       return "Mesa de Entradas";
     case "sitio_fotos":
       return typeof f.alt === "string" ? `Foto «${f.alt}»` : `Foto ${registroId}`;
+    case "concesiones":
+      return typeof f.padron === "string" ? `Padrón ${f.padron}` : `#${registroId}`;
     default:
       return typeof f.codigo === "string" ? `${f.codigo}${typeof f.nombre === "string" ? ` (${f.nombre})` : ""}` : `#${registroId}`;
   }

@@ -83,8 +83,10 @@ const ESQUEMA = z.object({
   // sin la variable, la página no existe (404). `manual`: se escribe la
   // sección y el último vencimiento. `prueba`: además, la búsqueda por padrón o
   // nomenclatura con datos ficticios (src/lib/dominio/publico/concesiones.ts),
-  // para mostrarlo en staging; la página avisa que son de prueba.
-  SIMULADOR_RENOVACION: z.enum(["manual", "prueba"], { error: "tiene que ser manual o prueba" }).optional(),
+  // para mostrarlo en staging; la página avisa que son de prueba. `base`
+  // (30/11/2026): la búsqueda en el registro de concesiones que carga la
+  // Dirección en /admin/concesiones.
+  SIMULADOR_RENOVACION: z.enum(["manual", "prueba", "base"], { error: "tiene que ser manual, prueba o base" }).optional(),
 });
 
 export type PoliticaClave = "estricta" | "libre";
@@ -130,7 +132,7 @@ export interface Entorno {
    * /tramites/simulador-renovacion no existe. `busqueda`: de dónde salen las
    * concesiones al buscar por padrón o nomenclatura (null: sin búsqueda).
    */
-  simuladorRenovacion: { busqueda: "prueba" | null } | null;
+  simuladorRenovacion: { busqueda: "prueba" | "base" | null } | null;
 }
 
 /**
@@ -319,7 +321,7 @@ export function leerEntorno(fuente: Readonly<Record<string, string | undefined>>
         e.MIGUE_API_KEY && e.MIGUE_DASHBOARD_URL ? { clave: e.MIGUE_API_KEY, url: e.MIGUE_DASHBOARD_URL.replace(/\/+$/, "") } : null,
     },
     renovacionOnline: e.RENOVACION_ONLINE_URL ? { formularioUrl: e.RENOVACION_ONLINE_URL, dimUrl: e.DIM_URL ?? null } : null,
-    simuladorRenovacion: e.SIMULADOR_RENOVACION ? { busqueda: e.SIMULADOR_RENOVACION === "prueba" ? "prueba" : null } : null,
+    simuladorRenovacion: e.SIMULADOR_RENOVACION ? { busqueda: e.SIMULADOR_RENOVACION === "manual" ? null : e.SIMULADOR_RENOVACION } : null,
   };
 }
 

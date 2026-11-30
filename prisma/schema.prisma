@@ -72,6 +72,8 @@ model Cementerio {
   expedientes Expediente[]
   /// Lo que muestra la página pública (28/10/2026, migración *_sitio_publico).
   sitio       SitioCementerio?
+  /// El registro del simulador de la renovación (30/11/2026, migración *_concesiones).
+  concesiones Concesion[]
   recorridos  SitioRecorrido[]
 
   @@map("cementerios")
@@ -85,6 +87,7 @@ model TipoMonumento {
   activo Boolean @default(true)
 
   expedientes Expediente[]
+  concesiones Concesion[]
 
   @@map("tipos_monumento")
   @@schema("public")
@@ -825,4 +828,61 @@ model SitioFoto {
   @@unique([sha256], map: "sitio_fotos_sha256_activa_key", where: raw("activa"))
   @@map("sitio_fotos")
   @@schema("public")
+}
+
+// ---------------------------------------------------------------------------
+// Concesiones (migración *_concesiones, 30/11/2026)
+// ---------------------------------------------------------------------------
+//
+// El registro de concesiones que usa el simulador de la renovación
+// (/tramites/simulador-renovacion) hasta que esté el enlace de consulta de la
+// DIM. Lo carga la Dirección desde /admin/concesiones (a mano o con un CSV).
+// Sin datos personales: el titular no está acá (docs/fuentes, "Renovación
+// online").
+
+/// Una concesión: dónde está y hasta cuándo está pagada. No se borra: se da
+/// de baja (`activa = false`). Cada cambio queda en auditoria.cambios.
+model Concesion {
+  id                Int      @id @default(autoincrement())
+  cementerioId      Int      @map("cementerio_id") @db.SmallInt
+  tipoMonumentoId   Int      @map("tipo_monumento_id") @db.SmallInt
+  /// Como se escribió ("000104512"); la búsqueda usa `padronNorm`.
+  padron            String
+  /// Solo dígitos, sin ceros a la izquierda (src/lib/dominio/publico/concesiones.ts).
+  padronNorm        String   @map("padron_norm")
+  nomenclatura      String?
+  /// Grupos de dígitos sin ceros a la izquierda, separados por guion ("3-1-2-25-1").
+  nomenclaturaNorm  String?  @map("nomenclatura_norm")
+  seccion           String
+  lote              String
+  numero            String?
+  ultimoVencimiento DateTime @map("ultimo_vencimiento") @db.Date
+  activa            Boolean  @default(true)
+  creadoEn          DateTime @default(now()) @map("creado_en") @db.Timestamptz
+  actualizadoEn     DateTime @default(now()) @updatedAt @map("actualizado_en") @db.Timestamptz
+
+  cementerio    Cementerio    @relation(fields: [cementerioId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  tipoMonumento TipoMonumento @relation(fields: [tipoMonumentoId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([padronNorm], map: "concesiones_padron_norm_activa_key", where: raw("activa"))
+  @@unique([nomenclaturaNorm], map: "concesiones_nomenclatura_norm_activa_key", where: raw("activa AND nomenclatura_norm IS NOT NULL"))
+  @@index([cementerioId, seccion])
+  @@map("concesiones")
+  @@schema("public")
+}
+
+/// Cada búsqueda del simulador por padrón o nomenclatura, para el límite de
+/// búsquedas por IP (src/lib/dominio/concesiones/busqueda.ts): sin lo buscado,
+/// solo la IP y el resultado. Solo inserción, como intentos_consulta, y
+/// `f_purgar_busquedas_concesion()` borra las de más de 7 días (la tarea diaria).
+model BusquedaConcesion {
+  id        BigInt   @id @default(autoincrement())
+  en        DateTime @default(now()) @db.Timestamptz
+  ip        String?  @db.Inet
+  /// encontrada, no_encontrada o bloqueada (llegó al límite).
+  resultado String
+
+  @@index([ip, en])
+  @@map("busquedas_concesion")
+  @@schema("auditoria")
 }

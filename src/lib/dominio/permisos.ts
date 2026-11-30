@@ -85,6 +85,8 @@ export const ACCIONES = [
   "regenerar_codigo_consulta", // un código de consulta nuevo si el concesionario lo perdió o se filtró (Mesa de Entradas y admin)
   // Sitio público (28/10/2026)
   "editar_sitio_publico", // el contenido de la página pública: cementerios, recorridos, novedades, contacto y preguntas (Dirección y admin)
+  // Concesiones (30/11/2026)
+  "editar_concesiones", // el registro de concesiones del simulador de la renovación: padrón, ubicación y vencimiento (Dirección y admin)
 ] as const;
 export type Accion = (typeof ACCIONES)[number];
 
@@ -370,6 +372,12 @@ export function evaluarPermiso(
       // 28/10/2026: lo que la Municipalidad publica (horarios, recorridos,
       // novedades) lo decide la conducción. Dirección lo carga aunque su rol
       // sea de lectura (no toca expedientes); los operadores, no.
+      return admin || areaEs(usuario, AREA_DIRECCION) ? SI : no(lectura ? "solo_lectura" : "area_no_habilitada");
+
+    case "editar_concesiones":
+      // 30/11/2026: el registro que consulta el simulador de la renovación
+      // (lo que se publica del vencimiento de cada concesión), como el sitio
+      // público: Dirección y el admin.
       return admin || areaEs(usuario, AREA_DIRECCION) ? SI : no(lectura ? "solo_lectura" : "area_no_habilitada");
 
     default: {

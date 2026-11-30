@@ -102,7 +102,7 @@ Los tres documentos de la renovación online y lo que se habló en la reunión c
 - **Derecho de oficina:** no se suma, como en la constancia. En la reunión se dijo que se va a eliminar de la ordenanza, y que si el simulador sale antes, hay que agregarlo: es un solo valor (`DERECHO_OFICINA`).
 - **Sin intereses ni planes de pago:** el simulador avisa que no los calcula. En la práctica, con varios períodos atrasados se paga la mitad y se financia el resto, pero no está en la norma y depende de la DIM.
 - **Sin datos personales sin CIDITuc:** la búsqueda pública es por padrón o nomenclatura y devuelve solo la ubicación y el vencimiento. La búsqueda por DNI y los datos del titular, recién con CIDITuc nivel 2 y si el DNI de la cuenta es el del titular. Si no, cualquiera sabría dónde está la sepultura de otro.
-- **Fuente de datos:** hasta el enlace de la DIM, la búsqueda usa datos ficticios (`SIMULADOR_RENOVACION=prueba`, solo staging); en producción va el cálculo a mano (`manual`). La fuente de la DIM tiene que tener límite de intentos, como la consulta del trámite.
+- **Fuente de datos:** hasta el enlace de la DIM, usamos nuestra base (decisión del 30/11/2026): la Dirección carga las concesiones en /admin/concesiones, de a una o con un CSV (padrón, nomenclatura, sección, lote, número y último vencimiento), y el simulador busca ahí (`SIMULADOR_RENOVACION=base`), con un límite de 30 búsquedas por IP cada 15 minutos. Por ahora solo sepulturas del Jardín. Para staging queda la fuente de datos ficticios (`prueba`), y sin registro, el cálculo a mano (`manual`).
 - **Requisito de CIDITuc:** la página de requisitos dice ahora "nivel 2" y que renueva el titular.
 
 **Inconsistencias en los documentos, para preguntar.**

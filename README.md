@@ -213,9 +213,12 @@ Simulador de la renovación (30/11/2026; [docs/fuentes/README.md](docs/fuentes/R
 "Renovación online"): `/tramites/simulador-renovacion`, en beta, calcula cuánto
 sale renovar una sepultura del Jardín y hasta cuándo queda (Ordenanza Tarifaria
 5487/2025, períodos de 5 años desde el último vencimiento), con la sección y el
-vencimiento escritos a mano o, con `SIMULADOR_RENOVACION=prueba`, buscando por
-padrón o nomenclatura en datos ficticios hasta que esté el enlace de la DIM. Sin
-datos personales. Sin la variable, la página no existe. Sin cambios de base.
+vencimiento escritos a mano o buscando por padrón o nomenclatura: con
+`SIMULADOR_RENOVACION=base`, en el registro de concesiones que carga la
+Dirección en `/admin/concesiones` (de a una o con un CSV; migración
+`*_concesiones`, con un límite de búsquedas por IP), y con `prueba`, en datos
+ficticios, hasta que esté el enlace de la DIM. Sin datos personales. Sin la
+variable, la página no existe.
 
 Stack: Next.js 16.4 (App Router), React 19, TypeScript 5 estricto, Tailwind 4,
 Prisma 7.9 con `@prisma/adapter-pg`, PostgreSQL 15, zod 4 y jose 6. Antes de

@@ -305,11 +305,12 @@ describe("leerEntorno: simulador de la renovación (30/11/2026)", () => {
   it("manual, sin búsqueda; prueba, con la búsqueda de datos ficticios", () => {
     expect(leerEntorno({ SESSION_SECRET: SECRETO, SIMULADOR_RENOVACION: "manual" }).simuladorRenovacion).toEqual({ busqueda: null });
     expect(leerEntorno({ SESSION_SECRET: SECRETO, SIMULADOR_RENOVACION: "prueba" }).simuladorRenovacion).toEqual({ busqueda: "prueba" });
+    expect(leerEntorno({ SESSION_SECRET: SECRETO, SIMULADOR_RENOVACION: "base" }).simuladorRenovacion).toEqual({ busqueda: "base" });
   });
 
   it("otro valor no arranca", () => {
     expect(problemasDe(() => leerEntorno({ SESSION_SECRET: SECRETO, SIMULADOR_RENOVACION: "1" }))).toEqual([
-      expect.stringMatching(/^SIMULADOR_RENOVACION: tiene que ser manual o prueba/),
+      expect.stringMatching(/^SIMULADOR_RENOVACION: tiene que ser manual, prueba o base/),
     ]);
   });
 });

@@ -34,10 +34,10 @@ describe("normalizarNomenclatura", () => {
 
 describe("FUENTE_PRUEBA", () => {
   it("encuentra por padrón o por nomenclatura, escritos de cualquier forma", async () => {
-    expect(await FUENTE_PRUEBA.buscar("padron", "0900101")).toEqual(CONCESIONES_PRUEBA[0]);
-    expect(await FUENTE_PRUEBA.buscar("nomenclatura", "3.7.4.12.3")).toEqual(CONCESIONES_PRUEBA[1]);
-    expect(await FUENTE_PRUEBA.buscar("padron", "3-01-02-25-1")).toBeNull();
-    expect(await FUENTE_PRUEBA.buscar("padron", "123")).toBeNull();
+    expect(await FUENTE_PRUEBA.buscar("padron", "0900101", null)).toEqual({ ok: true, concesion: CONCESIONES_PRUEBA[0] });
+    expect(await FUENTE_PRUEBA.buscar("nomenclatura", "3.7.4.12.3", null)).toEqual({ ok: true, concesion: CONCESIONES_PRUEBA[1] });
+    expect(await FUENTE_PRUEBA.buscar("padron", "3-01-02-25-1", null)).toEqual({ ok: false, motivo: "no_encontrada" });
+    expect(await FUENTE_PRUEBA.buscar("padron", "123", null)).toEqual({ ok: false, motivo: "no_encontrada" });
     expect(FUENTE_PRUEBA.prueba).toBe(true);
   });
 

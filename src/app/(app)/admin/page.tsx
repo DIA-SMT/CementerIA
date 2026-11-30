@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ClipboardList, FileCog, Globe, ShieldCheck, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, ClipboardList, FileCog, Globe, Landmark, ShieldCheck, Users, type LucideIcon } from "lucide-react";
 import { Aviso } from "@/components/aviso";
 import { EncabezadoPagina } from "@/components/encabezado-pagina";
 import { CLASE_ENLACE, CLASE_FOCO } from "@/components/formulario";
@@ -18,6 +18,7 @@ const ICONOS: Record<string, LucideIcon> = {
   "/admin/catalogos": ClipboardList,
   "/admin/auditoria": ShieldCheck,
   "/admin/sitio-publico": Globe,
+  "/admin/concesiones": Landmark,
 };
 
 /**

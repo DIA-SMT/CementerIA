@@ -110,7 +110,7 @@ describe("reglas que no necesitan expediente (semana 1)", () => {
   });
 
   it("Dirección (lectura) no hace ninguna acción que escriba un expediente (sí el contenido del sitio público)", () => {
-    const lecturas: readonly Accion[] = ["ver_expediente", "ver_datos_completos", "ver_panel", "exportar_csv", "imprimir", "ver_metricas", "editar_sitio_publico"];
+    const lecturas: readonly Accion[] = ["ver_expediente", "ver_datos_completos", "ver_panel", "exportar_csv", "imprimir", "ver_metricas", "editar_sitio_publico", "editar_concesiones"];
     for (const accion of ACCIONES) {
       if (lecturas.includes(accion)) continue;
       expect(puede(accion, expediente(), direccion), accion).toBe(false);
@@ -138,6 +138,15 @@ describe("sitio público (28/10/2026)", () => {
     expect(evaluarPermiso("editar_sitio_publico", null, mesa)).toEqual({ permitido: false, motivo: "area_no_habilitada" });
     expect(evaluarPermiso("editar_sitio_publico", null, usuario("operador", "COMPUTO"))).toEqual({ permitido: false, motivo: "area_no_habilitada" });
     expect(evaluarPermiso("editar_sitio_publico", null, usuario("lectura", "LEGAL"))).toEqual({ permitido: false, motivo: "solo_lectura" });
+  });
+});
+
+describe("concesiones (30/11/2026)", () => {
+  it("las cargan Dirección y el admin; los operadores y los demás de lectura, no", () => {
+    expect(puede("editar_concesiones", null, direccion)).toBe(true);
+    expect(puede("editar_concesiones", null, usuario("admin", null))).toBe(true);
+    expect(evaluarPermiso("editar_concesiones", null, mesa)).toEqual({ permitido: false, motivo: "area_no_habilitada" });
+    expect(evaluarPermiso("editar_concesiones", null, usuario("lectura", "LEGAL"))).toEqual({ permitido: false, motivo: "solo_lectura" });
   });
 });
 

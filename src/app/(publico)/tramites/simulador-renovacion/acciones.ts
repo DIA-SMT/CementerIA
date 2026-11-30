@@ -1,7 +1,8 @@
 "use server";
 
 import { headers } from "next/headers";
-import { envioDelMismoSitio } from "@/lib/auth/red";
+import { envioDelMismoSitio, ipDeSolicitud } from "@/lib/auth/red";
+import { FUENTE_BASE } from "@/lib/dominio/concesiones/servidor";
 import { FUENTE_PRUEBA, normalizarBusqueda, type BuscarPor, type ConcesionPublica, type FuenteConcesiones } from "@/lib/dominio/publico/concesiones";
 import { calcularRenovacion, type CalculoRenovacion } from "@/lib/dominio/publico/renovacion";
 import { entorno } from "@/lib/entorno";
@@ -11,9 +12,10 @@ import { log, resumenError } from "@/lib/log";
 /**
  * La búsqueda del simulador de la renovación (30/11/2026): padrón o
  * nomenclatura por POST (no van en la URL) y, si aparece, la concesión sin
- * datos personales y el cálculo. Hoy la única fuente es la de prueba
- * (SIMULADOR_RENOVACION=prueba); la de la DIM, cuando llegue, va con su
- * límite de intentos (src/lib/dominio/publico/concesiones.ts).
+ * datos personales y el cálculo. La fuente es la de prueba
+ * (SIMULADOR_RENOVACION=prueba) o, desde el 30/11/2026, el registro de
+ * concesiones de nuestra base (`base`, con su límite de búsquedas por IP:
+ * src/lib/dominio/concesiones/).
  */
 
 export type EstadoBusqueda =
@@ -22,7 +24,8 @@ export type EstadoBusqueda =
   | { tipo: "ok"; por: BuscarPor; valor: string; concesion: ConcesionPublica; calculo: CalculoRenovacion; prueba: boolean };
 
 function fuente(): FuenteConcesiones | null {
-  return entorno().simuladorRenovacion?.busqueda === "prueba" ? FUENTE_PRUEBA : null;
+  const busqueda = entorno().simuladorRenovacion?.busqueda;
+  return busqueda === "prueba" ? FUENTE_PRUEBA : busqueda === "base" ? FUENTE_BASE : null;
 }
 
 export async function accionBuscarConcesion(_anterior: EstadoBusqueda, datos: FormData): Promise<EstadoBusqueda> {
@@ -48,8 +51,9 @@ export async function accionBuscarConcesion(_anterior: EstadoBusqueda, datos: Fo
   }
 
   try {
-    const concesion = await f.buscar(por, valor);
-    if (!concesion) {
+    const r = await f.buscar(por, valor, ipDeSolicitud(h));
+    if (!r.ok && r.motivo === "limite") return { tipo: "error", por, valor, mensaje: r.mensaje };
+    if (!r.ok) {
       return {
         tipo: "error",
         por,
@@ -57,6 +61,7 @@ export async function accionBuscarConcesion(_anterior: EstadoBusqueda, datos: Fo
         mensaje: `No encontramos una sepultura con ${por === "padron" ? "ese padrón" : "esa nomenclatura"}. Revisalo o escribí la sección y el vencimiento más abajo.`,
       };
     }
+    const concesion = r.concesion;
     const calculo = calcularRenovacion({ seccion: concesion.seccion, ultimoVencimiento: concesion.ultimoVencimiento, hoy: hoyEnTucuman() });
     return { tipo: "ok", por, valor, concesion, calculo, prueba: f.prueba };
   } catch (error) {

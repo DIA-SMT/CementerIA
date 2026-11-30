@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db/cliente";
 import { correrCron } from "@/lib/cron/autorizacion";
-import { tareaAvisos, tareaPurgarIntentosConsulta, tareaPurgarMigue } from "@/lib/tareas/programadas";
+import { tareaAvisos, tareaPurgarBusquedasConcesion, tareaPurgarIntentosConsulta, tareaPurgarMigue } from "@/lib/tareas/programadas";
 
 /**
  * GET /api/cron/avisos: los avisos por tiempo del día (en el servidor
@@ -22,6 +22,8 @@ export async function GET(request: Request): Promise<Response> {
     const r = await tareaAvisos(prisma);
     const intentos = await tareaPurgarIntentosConsulta(prisma);
     const migue = await tareaPurgarMigue(prisma);
+    // 30/11/2026: las búsquedas del simulador de la renovación de más de 7 días.
+    const busquedas = await tareaPurgarBusquedasConcesion(prisma);
     const porTipo = Object.fromEntries(Object.entries(r.porTipo).map(([t, n]) => [`creados_${t}`, n]));
     return {
       ok: true,
@@ -33,7 +35,8 @@ export async function GET(request: Request): Promise<Response> {
         intentos_consulta_borrados: intentos.borrados,
         migue_consultas_borradas: migue.consultas,
         migue_consumo_borrado: migue.consumo,
-        duracion_ms: r.duracionMs + intentos.duracionMs + migue.duracionMs,
+        busquedas_concesion_borradas: busquedas.borradas,
+        duracion_ms: r.duracionMs + intentos.duracionMs + migue.duracionMs + busquedas.duracionMs,
       },
     };
   });

@@ -133,14 +133,17 @@ export function FormularioManual({
 
 /** Lo que se sabe de la concesión encontrada: ubicación, nada de personas. */
 export function DatosConcesion({ concesion }: { concesion: ConcesionPublica }) {
-  const filas: [string, string][] = [
-    ["Cementerio", concesion.cementerio],
-    ["Ubicación", `Sección ${concesion.seccion} · Lote ${concesion.lote} · Número ${concesion.numero}`],
-    ["Monumento", concesion.monumento],
-    ["Nomenclatura catastral", concesion.nomenclatura],
-    ["Padrón municipal", concesion.padron],
-    ["Último vencimiento", formatearFecha(concesion.ultimoVencimiento)],
-  ];
+  const ubicacion = [`Sección ${concesion.seccion}`, `Lote ${concesion.lote}`, concesion.numero ? `Número ${concesion.numero}` : ""].filter(Boolean).join(" · ");
+  const filas = (
+    [
+      ["Cementerio", concesion.cementerio],
+      ["Ubicación", ubicacion],
+      ["Monumento", concesion.monumento],
+      ["Nomenclatura catastral", concesion.nomenclatura],
+      ["Padrón municipal", concesion.padron],
+      ["Último vencimiento", formatearFecha(concesion.ultimoVencimiento)],
+    ] as [string, string][]
+  ).filter(([, valor]) => valor !== "");
   return (
     <section aria-labelledby="titulo-concesion" className="rounded-xl border border-pub-borde bg-pub-seccion p-4">
       <h3 id="titulo-concesion" className="font-bold text-pub-titulo">

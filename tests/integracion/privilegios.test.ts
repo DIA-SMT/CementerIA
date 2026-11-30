@@ -16,6 +16,9 @@ const D = "DELETE";
 /** Privilegios de cementeria_app por tabla (2.11). Lo que no figura, no lo tiene. */
 const PRIVILEGIOS_APP: Record<string, string[]> = {
   "auditoria.accesos": [S, I],
+  // 30/11/2026 (*_concesiones): las búsquedas del simulador; DELETE solo de lo
+  // vencido (trigger busquedas_concesion_proteger; concesiones.test.ts).
+  "auditoria.busquedas_concesion": [S, I, D],
   "auditoria.cambios": [S, I],
   // 02/11/2026 (*_migue): el registro de Migue, solo inserción; DELETE solo de lo
   // vencido (trigger consultas_migue_proteger; migue.test.ts).
@@ -31,6 +34,8 @@ const PRIVILEGIOS_APP: Record<string, string[]> = {
   "public.avisos_corridas": [S, I, U],
   "public.avisos_preferencias": [S, I, U],
   "public.cementerios": [S, I, U],
+  // 30/11/2026 (*_concesiones): el registro del simulador; la baja es activa = false.
+  "public.concesiones": [S, I, U],
   // 02/11/2026 (*_migue): el incremento atómico del tope es un upsert; el trigger
   // consumo_migue_proteger deja solo subir el contador y borrar lo de más de un día.
   "public.consumo_migue": [S, I, U, D],
@@ -113,6 +118,8 @@ describe("privilegios de cementeria_app", () => {
     "public.sitio_preguntas",
     // 30/10/2026: una foto subida se da de baja.
     "public.sitio_fotos",
+    // 30/11/2026: una concesión se da de baja.
+    "public.concesiones",
   ];
 
   it.each(SIN_DELETE)("no puede borrar en %s", async (tabla) => {
@@ -238,6 +245,8 @@ describe("dueños", () => {
         [
           "areas_tipo_coherente",
           "auditar_cambio",
+          // 30/11/2026 (*_concesiones): las búsquedas del simulador, solo inserción, y su retención.
+          "busquedas_concesion_proteger",
           "cementerios_area_externa",
           // 02/11/2026 (*_migue): el registro y los topes de Migue, y su retención.
           "consultas_migue_proteger",
@@ -255,6 +264,7 @@ describe("dueños", () => {
           "f_hash_inicial",
           "f_hash_movimiento",
           "f_normalizar",
+          "f_purgar_busquedas_concesion",
           "f_purgar_intentos_consulta",
           "f_purgar_migue",
           "f_sumar_dias_habiles",
@@ -298,8 +308,13 @@ describe("triggers (2.11)", () => {
   const TRIGGERS: Array<[string, string, string]> = [
     ["areas", "areas_tipo_coherente", "BEFORE UPDATE OF tipo ON public.areas FOR EACH ROW EXECUTE FUNCTION areas_tipo_coherente()"],
     ["areas", "auditar_cambio", "AFTER INSERT OR DELETE OR UPDATE ON public.areas FOR EACH ROW EXECUTE FUNCTION auditar_cambio('id')"],
+    // 30/11/2026 (*_concesiones): las búsquedas no se modifican y se borran solo vencidas.
+    ["busquedas_concesion", "busquedas_concesion_proteger", "BEFORE DELETE OR UPDATE ON auditoria.busquedas_concesion FOR EACH ROW EXECUTE FUNCTION busquedas_concesion_proteger()"],
+    ["busquedas_concesion", "busquedas_concesion_proteger_truncate", "BEFORE TRUNCATE ON auditoria.busquedas_concesion FOR EACH STATEMENT EXECUTE FUNCTION busquedas_concesion_proteger()"],
     ["cementerios", "auditar_cambio", "AFTER INSERT OR DELETE OR UPDATE ON public.cementerios FOR EACH ROW EXECUTE FUNCTION auditar_cambio('id')"],
     ["cementerios", "cementerios_area_externa", "BEFORE INSERT OR UPDATE OF area_id ON public.cementerios FOR EACH ROW EXECUTE FUNCTION cementerios_area_externa()"],
+    // 30/11/2026 (*_concesiones): el registro del simulador, auditado como la configuración.
+    ["concesiones", "auditar_cambio", "AFTER INSERT OR DELETE OR UPDATE ON public.concesiones FOR EACH ROW EXECUTE FUNCTION auditar_cambio('id')"],
     // 02/11/2026 (*_migue): el registro es solo inserción y el contador del tope solo sube.
     ["consultas_migue", "consultas_migue_proteger", "BEFORE DELETE OR UPDATE ON auditoria.consultas_migue FOR EACH ROW EXECUTE FUNCTION consultas_migue_proteger()"],
     ["consultas_migue", "consultas_migue_proteger_truncate", "BEFORE TRUNCATE ON auditoria.consultas_migue FOR EACH STATEMENT EXECUTE FUNCTION consultas_migue_proteger()"],
@@ -368,12 +383,14 @@ describe("columnas identity", () => {
       );
       expect(r.rows).toEqual([
         { tabla: "auditoria.accesos", identity: "a" },
+        { tabla: "auditoria.busquedas_concesion", identity: "a" },
         { tabla: "auditoria.cambios", identity: "a" },
         { tabla: "auditoria.consultas_migue", identity: "a" },
         { tabla: "auditoria.intentos_consulta", identity: "a" },
         { tabla: "public.areas", identity: "d" },
         { tabla: "public.avisos", identity: "a" },
         { tabla: "public.cementerios", identity: "d" },
+        { tabla: "public.concesiones", identity: "d" },
         { tabla: "public.expediente_personas", identity: "a" },
         { tabla: "public.expedientes", identity: "a" },
         { tabla: "public.movimientos", identity: "a" },
@@ -405,6 +422,13 @@ describe("índices (pg_indexes contra la lista esperada)", () => {
     ["intentos_consulta_ip_en_idx", "", "auditoria.intentos_consulta USING btree (ip, en)"],
     ["intentos_consulta_numero_en_idx", "", "auditoria.intentos_consulta USING btree (numero, en)"],
     ["intentos_consulta_pkey", UNICO, "auditoria.intentos_consulta USING btree (id)"],
+    // 30/11/2026 (*_concesiones): el límite de búsquedas por IP; el padrón y la nomenclatura, únicos entre las activas.
+    ["busquedas_concesion_ip_en_idx", "", "auditoria.busquedas_concesion USING btree (ip, en)"],
+    ["busquedas_concesion_pkey", UNICO, "auditoria.busquedas_concesion USING btree (id)"],
+    ["concesiones_cementerio_id_seccion_idx", "", "public.concesiones USING btree (cementerio_id, seccion)"],
+    ["concesiones_nomenclatura_norm_activa_key", UNICO, "public.concesiones USING btree (nomenclatura_norm) WHERE (activa AND (nomenclatura_norm IS NOT NULL))"],
+    ["concesiones_padron_norm_activa_key", UNICO, "public.concesiones USING btree (padron_norm) WHERE activa"],
+    ["concesiones_pkey", UNICO, "public.concesiones USING btree (id)"],
     // 02/11/2026 (*_migue): la purga y el registro por fecha; el tope por clave y hora, y el global por hora.
     ["consultas_migue_canal_resultado_en_idx", "", "auditoria.consultas_migue USING btree (canal, resultado, en)"],
     ["consultas_migue_en_idx", "", "auditoria.consultas_migue USING btree (en)"],

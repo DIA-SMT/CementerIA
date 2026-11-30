@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { exigirUsuario } from "@/lib/auth/sesion";
-import { inicioPara, puedeVerPantalla, RUTA_SITIO_PUBLICO, SECCIONES_ADMIN } from "@/lib/dominio/navegacion";
+import { inicioPara, puedeVerPantalla, RUTA_CONCESIONES, RUTA_SITIO_PUBLICO, SECCIONES_ADMIN } from "@/lib/dominio/navegacion";
 import { NavegacionAdmin } from "./navegacion-admin";
 
 /**
@@ -20,8 +20,14 @@ import { NavegacionAdmin } from "./navegacion-admin";
 export default async function LayoutAdmin({ children }: { children: React.ReactNode }) {
   const usuario = await exigirUsuario();
   const esAdmin = puedeVerPantalla(usuario, "admin");
-  if (!esAdmin && !puedeVerPantalla(usuario, "sitio_publico")) redirect(inicioPara(usuario));
-  const secciones = SECCIONES_ADMIN.filter((s) => esAdmin || s.href === RUTA_SITIO_PUBLICO).map(({ href, etiqueta }) => ({ href, etiqueta }));
+  const sitio = puedeVerPantalla(usuario, "sitio_publico");
+  const concesiones = puedeVerPantalla(usuario, "concesiones");
+  if (!esAdmin && !sitio && !concesiones) redirect(inicioPara(usuario));
+  // Fuera del admin, solo las secciones de la Dirección: Sitio público y Concesiones (30/11/2026).
+  const secciones = SECCIONES_ADMIN.filter((s) => esAdmin || (s.href === RUTA_SITIO_PUBLICO && sitio) || (s.href === RUTA_CONCESIONES && concesiones)).map(({ href, etiqueta }) => ({
+    href,
+    etiqueta,
+  }));
   return (
     <div className="space-y-5">
       <div className="relative overflow-hidden rounded-tarjeta bg-institucional shadow-tarjeta print:hidden">
@@ -40,7 +46,7 @@ export default async function LayoutAdmin({ children }: { children: React.ReactN
         <div className="relative flex flex-col gap-3 px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
           <p className="flex items-center gap-2.5 text-sm font-semibold text-white">
             <span aria-hidden="true" className="h-5 w-1 rounded-full bg-amarillo" />
-            {esAdmin ? "Administración del sistema" : "Administración del sitio público"}
+            {esAdmin ? "Administración del sistema" : "Administración de la Dirección"}
           </p>
           <NavegacionAdmin secciones={secciones} conInicio={esAdmin} />
         </div>

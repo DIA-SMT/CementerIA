@@ -152,6 +152,29 @@ Si la migración nueva crea tablas, tiene que habilitarles RLS y crear la
 política de `cementeria_app` (ver la migración `*_rls_defensa`):
 `tests/integracion/rls.test.ts` falla si falta.
 
+### Concesiones (30/11/2026): qué correr en la base en uso
+
+Agrega `20_migracion_20261130120000_concesiones.sql`: el registro de
+concesiones del simulador de la renovación (`public.concesiones`: padrón,
+nomenclatura, ubicación y último vencimiento, sin datos del titular) y
+`auditoria.busquedas_concesion` (las búsquedas públicas, para el límite por IP:
+solo inserción, 7 días), con sus CHECKs, `auditar_cambio` en concesiones, el
+trigger `busquedas_concesion_proteger` (ALWAYS), la función
+`f_purgar_busquedas_concesion()`, los GRANTs mínimos y RLS con la política de
+`cementeria_app`. La semilla no cambia; el 45 tampoco. En el SQL Editor, cada
+archivo entero y de una sola vez, **en este orden exacto**, sobre la base con lo
+del 02/11/2026 (Migue) ya aplicado:
+
+1. `20_migracion_20261130120000_concesiones.sql`: una sola vez (repetida, se
+   niega y no cambia nada). No toca expedientes ni el sitio.
+2. `40_cierre_api.sql` (idempotente): dos tablas y dos funciones nuevas.
+3. `99_verificar.sql`: nada en falso.
+
+**Después**, desplegar la app (docs/despliegue-vps.md) y, para que el simulador
+busque en este registro, `SIMULADOR_RENOVACION=base`. En ese orden: la versión
+anterior convive con la base migrada. Con conexión desde la máquina, en lugar
+de todo esto: `npm run supabase:preparar`.
+
 ### Migue (02/11/2026): qué correr en la base en uso
 
 Agrega `20_migracion_20261102120000_migue.sql`: las tablas de Migue, el
