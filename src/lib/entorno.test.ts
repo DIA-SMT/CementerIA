@@ -297,6 +297,23 @@ describe("leerEntorno: renovación online (26/11/2026)", () => {
   });
 });
 
+describe("leerEntorno: simulador de la renovación (30/11/2026)", () => {
+  it("sin SIMULADOR_RENOVACION no hay simulador", () => {
+    expect(leerEntorno({ SESSION_SECRET: SECRETO }).simuladorRenovacion).toBeNull();
+  });
+
+  it("manual, sin búsqueda; prueba, con la búsqueda de datos ficticios", () => {
+    expect(leerEntorno({ SESSION_SECRET: SECRETO, SIMULADOR_RENOVACION: "manual" }).simuladorRenovacion).toEqual({ busqueda: null });
+    expect(leerEntorno({ SESSION_SECRET: SECRETO, SIMULADOR_RENOVACION: "prueba" }).simuladorRenovacion).toEqual({ busqueda: "prueba" });
+  });
+
+  it("otro valor no arranca", () => {
+    expect(problemasDe(() => leerEntorno({ SESSION_SECRET: SECRETO, SIMULADOR_RENOVACION: "1" }))).toEqual([
+      expect.stringMatching(/^SIMULADOR_RENOVACION: tiene que ser manual o prueba/),
+    ]);
+  });
+});
+
 describe("arranque (src/instrumentation.ts)", () => {
   it("validarEntornoAlIniciar exige además DATABASE_URL", () => {
     expect(problemasDe(() => validarEntornoAlIniciar({ SESSION_SECRET: SECRETO }))).toEqual([

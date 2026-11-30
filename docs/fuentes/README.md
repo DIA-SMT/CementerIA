@@ -8,6 +8,7 @@ Material que entregó la Dirección de Cementerios, o que salió del relevamient
 | [procedimiento-inhumacion.docx](procedimiento-inhumacion.docx) | Procedimiento de inhumación de la Dirección (Word, una página), recibido el 27/10/2026 | Las plantillas INHUMACION_DIRECCION e INHUMACION_EMPRESA. Ver "Procedimiento de inhumación", abajo |
 | [informe-relevamiento-2026-10.pdf](informe-relevamiento-2026-10.pdf) | Informe de relevamiento de la Dirección de IA, octubre de 2026 | Contexto, problemas detectados y propuesta por etapas |
 | [ordenanza-tarifaria-5487-2025.webp](ordenanza-tarifaria-5487-2025.webp) | Foto de la tabla de la Ordenanza Tarifaria 5487/2025 | Importes de los tres cementerios. La foto está inclinada: hay que conseguir el PDF o una foto derecha antes de cargar los valores |
+| [renovacion-online-requisitos.docx](renovacion-online-requisitos.docx), [renovacion-online-procedimiento.docx](renovacion-online-procedimiento.docx), [renovacion-online-constancia.docx](renovacion-online-constancia.docx) | Requisitos previos, procedimiento funcional y modelo de constancia digital de la renovación de sepultura online (Word), de la reunión de noviembre de 2026. La constancia trae un titular de ejemplo, ficticio | La página de requisitos y el simulador de la renovación. Ver "Renovación online", abajo |
 | [plano-cementerio-oeste.pdf](plano-cementerio-oeste.pdf) | Plano base del Cementerio Oeste (CAD) | Nomenclatura del Oeste: secciones A a H |
 | [norte-1889-planta-general.webp](norte-1889-planta-general.webp), [norte-1889-planta-edificio.webp](norte-1889-planta-edificio.webp), [norte-1889-fachada.webp](norte-1889-fachada.webp) | Planos históricos del Cementerio del Norte (Departamento Topográfico, enero de 1889) | Valor histórico; sirven para la etapa 2 (padrón y plano), no para el seguimiento |
 
@@ -77,6 +78,40 @@ Las páginas son:
 - Lo que el modelo de plantillas no puede expresar:
   - una vía de pago "la paga la empresa fúnebre": en (B) los cuatro conceptos quedan escritos en las instrucciones de los pasos, y la plantilla no tiene conceptos;
   - la fecha de defunción obligatoria: se carga en el alta, pero no se puede exigir.
+
+## Renovación online (reunión de noviembre de 2026)
+
+Los tres documentos de la renovación online y lo que se habló en la reunión con la Dirección.
+
+**Lo acordado.**
+- Se avanza por módulos. El primero es para el vecino: con el padrón, la nomenclatura o el DNI ve los datos de la concesión, el último vencimiento y cuánto le sale renovar. Es un simulador, publicado como beta.
+- Alcance: renovación de **sepulturas del Jardín** con el **titular vivo**. Así no hace falta informe técnico (el Jardín no cobra inspección).
+- La identidad se comprueba con **CIDITuc nivel 2**.
+- La Dirección llega hasta la preliquidación. Boleta, código de seguridad, pago, formas de pago y la actualización del vencimiento son de la **DIM**. René está armando el enlace de consulta a su base.
+- El WhatsApp de la Dirección (381-6462344) sirve para pedir el estado de cuenta de conservación y la boleta. La carga de requisitos ya no va por WhatsApp: va en el formulario.
+- Quedan para después: la reglamentación interna (una resolución) y cómo conectarse con el sistema de Mesa de Entradas del municipio sin cargar dos veces.
+
+**El procedimiento funcional, en tres etapas.**
+1. Inicio: busca por padrón, nomenclatura o DNI/CUIT; se ven los datos personales, los catastrales y el vencimiento; el vecino confirma y actualiza teléfono y domicilio.
+2. Requisitos: foto del DNI (frente y dorso) y estado de cuenta o boleta de conservación; el sistema da un número de trámite.
+3. Liquidación según la Ordenanza 5487/2025, desde el último vencimiento y en períodos de 5 años; lo demás, con la DIM.
+
+**Lo que resolvimos nosotros, a validar con la Dirección** (`src/lib/dominio/publico/renovacion.ts` y `concesiones.ts`):
+- **Períodos:** desde el último vencimiento, en tramos de 5 años, hasta cubrir el día de hoy (con más de 5 años de atraso, más de un período), cada uno al importe vigente. La constancia de ejemplo cuenta desde la fecha de emisión; el procedimiento, desde el vencimiento: seguimos el procedimiento.
+- **Importes del Jardín (sepulturas, 5 años):** sector A, secciones I a IV, **$ 33.303** (de la constancia; la foto parece decir 31.303); sector B, V a X, **$ 26.013**, y sector C, XI en adelante, **$ 20.884**, leídos de la foto torcida: la página los marca "a confirmar".
+- **Derecho de oficina:** no se suma, como en la constancia. En la reunión se dijo que se va a eliminar de la ordenanza, y que si el simulador sale antes, hay que agregarlo: es un solo valor (`DERECHO_OFICINA`).
+- **Sin intereses ni planes de pago:** el simulador avisa que no los calcula. En la práctica, con varios períodos atrasados se paga la mitad y se financia el resto, pero no está en la norma y depende de la DIM.
+- **Sin datos personales sin CIDITuc:** la búsqueda pública es por padrón o nomenclatura y devuelve solo la ubicación y el vencimiento. La búsqueda por DNI y los datos del titular, recién con CIDITuc nivel 2 y si el DNI de la cuenta es el del titular. Si no, cualquiera sabría dónde está la sepultura de otro.
+- **Fuente de datos:** hasta el enlace de la DIM, la búsqueda usa datos ficticios (`SIMULADOR_RENOVACION=prueba`, solo staging); en producción va el cálculo a mano (`manual`). La fuente de la DIM tiene que tener límite de intentos, como la consulta del trámite.
+- **Requisito de CIDITuc:** la página de requisitos dice ahora "nivel 2" y que renueva el titular.
+
+**Inconsistencias en los documentos, para preguntar.**
+1. El cuadro final del procedimiento pide el informe técnico "autorizado" en la etapa 2; la etapa 2 no lo nombra y en la reunión se dejó afuera.
+2. Conservación: los requisitos piden "los últimos 5 años"; el procedimiento, "al día".
+3. La etapa 2 deriva a WhatsApp con un mensaje precargado; en la reunión se dijo que la carga ya no va por WhatsApp.
+4. La constancia ubica la sepultura con "Sección 1, Cuadro 6, Lote 0025" (sección en arábigos y con cuadro) y la nomenclatura "3-01-02-25-1"; CementerIA usa sección en romanos, lote y número. Falta saber cómo se corresponden.
+5. ¿A qué base va el domicilio o el teléfono que actualiza el vecino, y quién lo valida?
+6. ¿Qué pasa con un vencimiento muy viejo: se renueva o va a caducidad?
 
 ## Cambios que esto implica (a aplicar en la semana 4)
 

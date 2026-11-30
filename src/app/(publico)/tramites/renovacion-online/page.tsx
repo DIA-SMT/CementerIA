@@ -6,6 +6,7 @@ import { RenovacionOnline } from "@/components/renovacion-online";
 import { entorno } from "@/lib/entorno";
 import { enlaceWhatsapp } from "@/lib/presentacion/enlaces";
 import { RENOVACION_ONLINE } from "@/lib/presentacion/sitio-publico";
+import { SIMULADOR_RENOVACION } from "@/lib/presentacion/simulador-renovacion";
 
 export const metadata: Metadata = { title: RENOVACION_ONLINE.titulo, description: RENOVACION_ONLINE.bajada };
 
@@ -30,6 +31,7 @@ export default async function PaginaRenovacionOnline() {
         formularioUrl={config.formularioUrl}
         dimUrl={config.dimUrl}
         whatsappUrl={enlaceWhatsapp(RENOVACION_ONLINE.whatsapp, RENOVACION_ONLINE.mensajeWhatsapp)}
+        simuladorUrl={entorno().simuladorRenovacion ? SIMULADOR_RENOVACION.ruta : null}
       />
     </PaginaInterna>
   );

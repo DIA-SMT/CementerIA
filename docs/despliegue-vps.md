@@ -76,7 +76,9 @@ las de Migue (`OPENROUTER_API_KEY`, `MIGUE_API_KEY`, `MIGUE_DASHBOARD_URL`, …)
 `PERFILES_PRUEBA_CUILS`, solo si todavía se está probando.
 `RENOVACION_ONLINE_URL` y `DIM_URL` (opcionales, https), cuando la Dirección
 tenga los enlaces de la renovación online (`.env.example`); se toman con
-`pm2 reload cementeria`, sin recompilar.
+`pm2 reload cementeria`, sin recompilar. `SIMULADOR_RENOVACION=manual`
+(opcional), cuando la Dirección valide los importes del simulador de la
+renovación; nunca `prueba` en producción: son datos ficticios.
 
 No van: `NODE_ENV` (la pone pm2), `TZ` (también), `ADJUNTOS_DIR`,
 `MIGRATE_DATABASE_URL`, `SUPABASE_ADMIN_URL`, `ADMIN_INICIAL_*`,

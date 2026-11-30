@@ -16,6 +16,7 @@ import {
   PASOS_CONSULTA,
   RENOVACION_ONLINE,
 } from "@/lib/presentacion/sitio-publico";
+import { SIMULADOR_RENOVACION } from "@/lib/presentacion/simulador-renovacion";
 
 /**
  * El contenido de las páginas públicas (docs/diseno.md, "Página pública").
@@ -905,7 +906,16 @@ export function ContenidoRecorridos({ sitio }: { sitio: ContenidoSitioPublico })
  * `renovacionOnline`: si está configurada (RENOVACION_ONLINE_URL), la tarjeta
  * de Renovación invita a /tramites/renovacion-online (26/11/2026).
  */
-export function ContenidoTramites({ datos, renovacionOnline = false }: { datos: DatosLanding | null; renovacionOnline?: boolean }) {
+export function ContenidoTramites({
+  datos,
+  renovacionOnline = false,
+  simulador = false,
+}: {
+  datos: DatosLanding | null;
+  renovacionOnline?: boolean;
+  /** SIMULADOR_RENOVACION: la tarjeta de Renovación también lleva al simulador (30/11/2026). */
+  simulador?: boolean;
+}) {
   if (!datos) return <p className="text-pub-texto-secundario">No pudimos cargar esta información ahora. Consultala en Mesa de Entradas.</p>;
   if (datos.tramites.length === 0) return <p className="text-pub-texto-secundario">Todavía no hay trámites para seguir en línea.</p>;
   return (
@@ -927,13 +937,26 @@ export function ContenidoTramites({ datos, renovacionOnline = false }: { datos: 
           ) : (
             <p className="text-[0.90625rem] text-pub-texto-secundario">Consultá en Mesa de Entradas.</p>
           )}
-          {renovacionOnline && t.codigo === "RENOVACION" ? (
-            <div className="mt-auto rounded-xl border border-pub-borde bg-pub-seccion p-3.5">
-              <p className="text-[0.90625rem] text-pub-texto">{RENOVACION_ONLINE.invitacion}</p>
-              <Link href={RENOVACION_ONLINE.ruta} className={`mt-2 inline-flex items-center gap-1 font-semibold ${ENLACE}`}>
-                Ver requisitos e iniciar online
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+          {(renovacionOnline || simulador) && t.codigo === "RENOVACION" ? (
+            <div className="mt-auto flex flex-col gap-2 rounded-xl border border-pub-borde bg-pub-seccion p-3.5">
+              {renovacionOnline ? (
+                <div>
+                  <p className="text-[0.90625rem] text-pub-texto">{RENOVACION_ONLINE.invitacion}</p>
+                  <Link href={RENOVACION_ONLINE.ruta} className={`mt-1 inline-flex items-center gap-1 font-semibold ${ENLACE}`}>
+                    Ver requisitos e iniciar online
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </div>
+              ) : null}
+              {simulador ? (
+                <div>
+                  <p className="text-[0.90625rem] text-pub-texto">{SIMULADOR_RENOVACION.invitacion}</p>
+                  <Link href={SIMULADOR_RENOVACION.ruta} className={`mt-1 inline-flex items-center gap-1 font-semibold ${ENLACE}`}>
+                    Simular la renovación
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </div>
+              ) : null}
             </div>
           ) : null}
         </li>

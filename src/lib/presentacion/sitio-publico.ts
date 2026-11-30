@@ -113,8 +113,9 @@ export const RENOVACION_ONLINE = {
   invitacion: "La renovación de una sepultura también se puede iniciar online, con tu usuario de CIDITuc.",
   requisitos: [
     {
-      titulo: "Registro en CIDITuc",
-      detalle: "Estar registrado y con usuario activo en Ciudadano Digital Tucumán (CIDITuc): con él se inicia la gestión.",
+      titulo: "Registro en CIDITuc nivel 2",
+      detalle:
+        "Estar registrado en Ciudadano Digital Tucumán (CIDITuc) con nivel 2, que valida tu identidad: con ese usuario se inicia la gestión. La renovación la hace el titular de la concesión.",
     },
     {
       titulo: "Documento Nacional de Identidad (DNI)",
@@ -130,7 +131,7 @@ export const RENOVACION_ONLINE = {
   /** El mensaje que deja escrito el enlace de WhatsApp: sin datos de nadie. */
   mensajeWhatsapp: "Hola. Quiero pedir el estado de cuenta de conservación de los últimos 5 años para renovar una sepultura.",
   declaracion:
-    "Declaro estar registrado en CIDITuc y tener toda la documentación requerida en formato digital para iniciar la validación de mi renovación.",
+    "Declaro estar registrado en CIDITuc con nivel 2 y tener toda la documentación requerida en formato digital para iniciar la validación de mi renovación.",
 } as const;
 
 /** El nombre del sitio: el final del `<title>` de cada página interna (lo agrega el layout de `(publico)`). */

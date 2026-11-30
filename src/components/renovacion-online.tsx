@@ -33,11 +33,14 @@ export function RenovacionOnline({
   formularioUrl,
   dimUrl,
   whatsappUrl,
+  simuladorUrl = null,
 }: {
   formularioUrl: string;
   dimUrl: string | null;
   /** El wa.me con el mensaje ya escrito, o null si el número no sirviera. */
   whatsappUrl: string | null;
+  /** El simulador de la renovación (30/11/2026), si está habilitado. */
+  simuladorUrl?: string | null;
 }) {
   const [tildados, setTildados] = useState<ReadonlySet<number>>(new Set());
   const [declara, setDeclara] = useState(false);
@@ -104,6 +107,15 @@ export function RenovacionOnline({
           .
         </p>
         <p className="mt-2 text-[0.9375rem] text-pub-texto-secundario">Tené estos archivos listos en tu dispositivo antes de pasar al formulario de carga.</p>
+        {simuladorUrl ? (
+          <p className="mt-2 text-[0.9375rem] text-pub-texto-secundario">
+            ¿Querés saber cuánto te sale?{" "}
+            <Link href={simuladorUrl} className={ENLACE}>
+              Simulá la renovación
+            </Link>
+            .
+          </p>
+        ) : null}
       </section>
 
       <section aria-label="Declaración" className={`p-5 sm:p-6 ${TARJETA}`}>

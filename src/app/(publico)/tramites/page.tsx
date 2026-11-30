@@ -19,7 +19,7 @@ export default async function PaginaTramites() {
   const datos = await tramitesPublicados();
   return (
     <PaginaInterna ruta="/tramites">
-      <ContenidoTramites datos={datos} renovacionOnline={entorno().renovacionOnline !== null} />
+      <ContenidoTramites datos={datos} renovacionOnline={entorno().renovacionOnline !== null} simulador={entorno().simuladorRenovacion !== null} />
     </PaginaInterna>
   );
 }

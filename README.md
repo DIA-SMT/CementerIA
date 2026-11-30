@@ -209,6 +209,14 @@ recorrido junto a las ilustrativas. El servidor las procesa con **sharp**
 cámara) y las sirve `/sitio/fotos/…` con caché larga; en la página no dicen
 "ilustrativa". Se dan de baja, no se borran. Ver "Sitio público", más abajo.
 
+Simulador de la renovación (30/11/2026; [docs/fuentes/README.md](docs/fuentes/README.md),
+"Renovación online"): `/tramites/simulador-renovacion`, en beta, calcula cuánto
+sale renovar una sepultura del Jardín y hasta cuándo queda (Ordenanza Tarifaria
+5487/2025, períodos de 5 años desde el último vencimiento), con la sección y el
+vencimiento escritos a mano o, con `SIMULADOR_RENOVACION=prueba`, buscando por
+padrón o nomenclatura en datos ficticios hasta que esté el enlace de la DIM. Sin
+datos personales. Sin la variable, la página no existe. Sin cambios de base.
+
 Stack: Next.js 16.4 (App Router), React 19, TypeScript 5 estricto, Tailwind 4,
 Prisma 7.9 con `@prisma/adapter-pg`, PostgreSQL 15, zod 4 y jose 6. Antes de
 tocar código de Next, leer [AGENTS.md](AGENTS.md): Next 16 cambia APIs y
