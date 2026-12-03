@@ -89,6 +89,10 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
  * - el refresco de la campana, GET /api/avisos/resumen: si pasara por acá, la
  *   pregunta automática de cada 60 s renovaría la sesión y los 60 minutos de
  *   inactividad no vencerían nunca. La ruta verifica la sesión sin renovarla.
+ * - la consulta de sepulturas con los datos de Dircem (03/12/2026): POST
+ *   /api/dircem/buscar y /api/dircem/ficha y GET /api/dircem/estado, abiertas
+ *   como su página, /consulta/sepulturas (el límite por visitante lo pone
+ *   Dircem). Solo esas tres: cualquier otra cosa bajo /api/dircem pasa por acá.
  *
  * Cada alternativa termina en `/` o fin de ruta (`(?:/|$)`): un prefijo suelto
  * eximiría también /loginx, /dev/loginx, /consultax o /cementeriosx. Va como
@@ -96,6 +100,6 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
  */
 export const config = {
   matcher: [
-    "/((?!$|(?:cementerios|horarios|recorridos|tramites|consulta|contacto)(?:/|$)|_next/static/|_next/image(?:/|$)|favicon\\.ico$|login(?:/|$)|auth/|dev/login(?:/|$)|sin-acceso(?:/|$)|api/salud(?:/|$)|api/expedientes/[^/]+/adjuntos(?:/|$)|sitio/fotos(?:/|$)|api/sitio/fotos(?:/|$)|api/avisos/resumen(?:/|$)|api/migue(?:/|$)(?!interno)|api/cron/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml|webmanifest|woff2?)$).*)",
+    "/((?!$|(?:cementerios|horarios|recorridos|tramites|consulta|contacto)(?:/|$)|_next/static/|_next/image(?:/|$)|favicon\\.ico$|login(?:/|$)|auth/|dev/login(?:/|$)|sin-acceso(?:/|$)|api/salud(?:/|$)|api/expedientes/[^/]+/adjuntos(?:/|$)|sitio/fotos(?:/|$)|api/sitio/fotos(?:/|$)|api/avisos/resumen(?:/|$)|api/migue(?:/|$)(?!interno)|api/dircem/(?:buscar|ficha|estado)(?:/|$)|api/cron/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml|webmanifest|woff2?)$).*)",
   ],
 };

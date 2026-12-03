@@ -56,6 +56,11 @@ describe("matcher del proxy", () => {
     "/api/migue/internox",
     "/api/miguex",
     "/api/migue-interno",
+    // 03/12/2026: de /api/dircem quedan afuera solo sus tres rutas.
+    "/api/dircem",
+    "/api/dircem/otra",
+    "/api/dircem/buscarx",
+    "/api/dircemx/buscar",
   ])("corre en %s", (url) => {
     expect(corre(url)).toBe(true);
   });
@@ -108,6 +113,11 @@ describe("matcher del proxy", () => {
     // 02/11/2026: Migue de la página pública, abierto (tope por IP y global en la ruta).
     "/api/migue",
     "/api/migue/",
+    // 03/12/2026: la consulta de sepulturas con los datos de Dircem, abierta (límite por visitante en Dircem).
+    "/consulta/sepulturas",
+    "/api/dircem/buscar",
+    "/api/dircem/ficha",
+    "/api/dircem/estado",
   ])("no corre en %s", (url) => {
     expect(corre(url)).toBe(false);
   });

@@ -1,5 +1,22 @@
+import { leerCaDircem } from "./dircem/ca";
 import { EntornoInvalido, validarEntornoAlIniciar } from "./entorno";
 import { log } from "./log";
+
+/**
+ * Lo que necesita node:fs y por eso no está en validarEntornoAlIniciar()
+ * (entorno.ts también lo lee el proxy): con la consulta a Dircem
+ * configurada, que su CA se pueda leer. Mejor no arrancar que fallar en la
+ * primera consulta.
+ */
+function problemasDeArchivos(fuente: Readonly<Record<string, string | undefined>>, conDircem: boolean): string[] {
+  if (!conDircem) return [];
+  try {
+    leerCaDircem(fuente);
+    return [];
+  } catch (error) {
+    return [error instanceof Error ? error.message : "DIRCEM_SUP_CA_FILE: no se pudo leer"];
+  }
+}
 
 /**
  * Lo que hace `register()` de src/instrumentation.ts al arrancar el servidor.
@@ -17,7 +34,9 @@ import { log } from "./log";
  */
 export function validarOTerminar(fuente: Readonly<Record<string, string | undefined>> = process.env): void {
   try {
-    validarEntornoAlIniciar(fuente);
+    const e = validarEntornoAlIniciar(fuente);
+    const problemas = problemasDeArchivos(fuente, e.dircem !== null);
+    if (problemas.length > 0) throw new EntornoInvalido(problemas);
   } catch (error) {
     if (fuente.NODE_ENV !== "production") throw error;
     // Los problemas nombran variable y regla, nunca el valor (ver entorno.ts).

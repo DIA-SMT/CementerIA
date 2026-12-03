@@ -310,8 +310,37 @@ describe("leerEntorno: simulador de la renovación (30/11/2026)", () => {
 
   it("otro valor no arranca", () => {
     expect(problemasDe(() => leerEntorno({ SESSION_SECRET: SECRETO, SIMULADOR_RENOVACION: "1" }))).toEqual([
-      expect.stringMatching(/^SIMULADOR_RENOVACION: tiene que ser manual, prueba o base/),
+      expect.stringMatching(/^SIMULADOR_RENOVACION: tiene que ser manual, prueba, base o dircem/),
     ]);
+  });
+
+  it("dircem (03/12/2026) exige la conexión a Dircem", () => {
+    expect(problemasDe(() => leerEntorno({ SESSION_SECRET: SECRETO, SIMULADOR_RENOVACION: "dircem" }))).toEqual([
+      expect.stringMatching(/^SIMULADOR_RENOVACION: con dircem hacen falta DIRCEM_SUP_URL/),
+    ]);
+    const e = leerEntorno({ SESSION_SECRET: SECRETO, SIMULADOR_RENOVACION: "dircem", DIRCEM_SUP_URL: DIRCEM_URL, DIA_VISITANTE_CLAVE: "ab".repeat(32) });
+    expect(e.simuladorRenovacion).toEqual({ busqueda: "dircem" });
+    expect(e.dircem).toEqual({ url: DIRCEM_URL, claveVisitante: "ab".repeat(32), demo: true });
+  });
+});
+
+const DIRCEM_URL = "postgresql://dia_lector_demo.ejemplo:clave@aws-0-sa-east-1.pooler.supabase.com:6543/postgres";
+
+describe("leerEntorno: consulta a Dircem (03/12/2026)", () => {
+  it("sin las variables no hay consulta", () => {
+    expect(leerEntorno({ SESSION_SECRET: SECRETO }).dircem).toBeNull();
+  });
+
+  it("una sola no arranca, y el error no muestra el valor", () => {
+    const problemas = problemasDe(() => leerEntorno({ SESSION_SECRET: SECRETO, DIRCEM_SUP_URL: DIRCEM_URL }));
+    expect(problemas).toEqual([expect.stringMatching(/^DIRCEM_SUP_URL y DIA_VISITANTE_CLAVE: van las dos juntas/)]);
+    expect(problemas.join(" ")).not.toContain("clave@");
+  });
+
+  it("fuera del pooler en modo transacción no arranca", () => {
+    expect(
+      problemasDe(() => leerEntorno({ SESSION_SECRET: SECRETO, DIRCEM_SUP_URL: DIRCEM_URL.replace(":6543", ":5432"), DIA_VISITANTE_CLAVE: "ab".repeat(32) })),
+    ).toEqual([expect.stringMatching(/^DIRCEM_SUP_URL: tiene que ir al pooler/)]);
   });
 });
 

@@ -1,7 +1,7 @@
 import { Calculator, CircleAlert, FlaskConical, Info } from "lucide-react";
 import type { ConcesionPublica } from "@/lib/dominio/publico/concesiones";
 import { SECCIONES_JARDIN, type CalculoRenovacion, type ResultadoRenovacion } from "@/lib/dominio/publico/renovacion";
-import { formatearFecha } from "@/lib/fechas";
+import { formatearFecha, formatearFechaHora } from "@/lib/fechas";
 import { formatearPesos, SIMULADOR_RENOVACION, textoPeriodos } from "@/lib/presentacion/simulador-renovacion";
 
 /**
@@ -133,7 +133,8 @@ export function FormularioManual({
 
 /** Lo que se sabe de la concesión encontrada: ubicación, nada de personas. */
 export function DatosConcesion({ concesion }: { concesion: ConcesionPublica }) {
-  const ubicacion = [`Sección ${concesion.seccion}`, `Lote ${concesion.lote}`, concesion.numero ? `Número ${concesion.numero}` : ""].filter(Boolean).join(" · ");
+  const ubicacion =
+    concesion.ubicacion ?? [`Sección ${concesion.seccion}`, `Lote ${concesion.lote}`, concesion.numero ? `Número ${concesion.numero}` : ""].filter(Boolean).join(" · ");
   const filas = (
     [
       ["Cementerio", concesion.cementerio],
@@ -157,6 +158,12 @@ export function DatosConcesion({ concesion }: { concesion: ConcesionPublica }) {
           </div>
         ))}
       </dl>
+      {/* 03/12/2026: con los datos de Dircem, hasta cuándo están al día (lo pide su instructivo, §6.4). */}
+      {concesion.datosAl !== undefined ? (
+        <p className="mt-3 text-[0.8125rem] text-pub-texto-secundario">
+          {concesion.datosAl ? `Datos al ${formatearFechaHora(new Date(concesion.datosAl))}` : "Datos al: sin dato"} · Fuente: Dirección de Cementerios.
+        </p>
+      ) : null}
     </section>
   );
 }

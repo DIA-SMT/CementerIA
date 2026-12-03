@@ -1,20 +1,23 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
-import { CircleAlert, Search } from "lucide-react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { CircleAlert, Clock, Search } from "lucide-react";
 import { BOTON_SIMULADOR, CAMPO_SIMULADOR, DatosConcesion, ResultadoSimulacion } from "@/components/simulador-renovacion";
-import type { BuscarPor } from "@/lib/dominio/publico/concesiones";
+import type { BuscarPor, FormatoUbicacion } from "@/lib/dominio/publico/concesiones";
 import { accionBuscarConcesion, type EstadoBusqueda } from "./acciones";
 
 /**
  * La búsqueda del simulador (30/11/2026): por padrón o por nomenclatura, y
  * debajo los datos de la sepultura y el cálculo. Anda sin JavaScript (la
  * Server Action recibe el formulario común); con JavaScript, el foco va al
- * resultado o al error.
+ * resultado o al error. Con la fuente de Dircem (03/12/2026, `formato`
+ * jardin), la ubicación es sección-cuadro-lote ("IV-2-25").
  */
-export function BusquedaConcesion() {
+export function BusquedaConcesion({ formato = "catastral" }: { formato?: FormatoUbicacion }) {
+  const jardin = formato === "jardin";
   const [estado, enviar, pendiente] = useActionState<EstadoBusqueda, FormData>(accionBuscarConcesion, { tipo: "inicial" });
-  // Controlados: React vacía los campos no controlados después de una acción.
+  // Controlados, y el formulario se envía a mano (onSubmit): React resetea el
+  // formulario después de una acción.
   const [por, setPor] = useState<BuscarPor>("padron");
   const [valor, setValor] = useState("");
   const resultado = useRef<HTMLDivElement>(null);
@@ -27,7 +30,21 @@ export function BusquedaConcesion() {
 
   return (
     <div className="space-y-5">
-      <form action={enviar} aria-labelledby="titulo-busqueda" aria-busy={pendiente} className="space-y-4">
+      <form
+        action={enviar}
+        onSubmit={(e) => {
+          // Con JavaScript se envía a mano: después de `action` React resetea el
+          // formulario y los radios controlados vuelven al primero en el DOM
+          // (el estado sigue en «ubicación»), así la segunda búsqueda salía
+          // como padrón. Sin JavaScript, el `action` de siempre.
+          e.preventDefault();
+          const datos = new FormData(e.currentTarget);
+          startTransition(() => enviar(datos));
+        }}
+        aria-labelledby="titulo-busqueda"
+        aria-busy={pendiente}
+        className="space-y-4"
+      >
         <h2 id="titulo-busqueda" className="text-[1.1875rem] font-bold text-pub-titulo">
           Buscá tu sepultura
         </h2>
@@ -37,7 +54,7 @@ export function BusquedaConcesion() {
             {(
               [
                 ["padron", "Padrón municipal"],
-                ["nomenclatura", "Nomenclatura catastral"],
+                ["nomenclatura", jardin ? "Ubicación (sección, cuadro y lote)" : "Nomenclatura catastral"],
               ] as const
             ).map(([v, etiqueta]) => (
               <label key={v} className="flex min-h-11 cursor-pointer items-center gap-2 text-[0.9375rem] text-pub-texto">
@@ -57,7 +74,7 @@ export function BusquedaConcesion() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex-1">
             <label htmlFor="busqueda-valor" className="mb-1.5 block text-sm font-medium text-pub-texto">
-              {por === "padron" ? "Número de padrón" : "Nomenclatura"}
+              {por === "padron" ? "Número de padrón" : jardin ? "Sección-cuadro-lote" : "Nomenclatura"}
             </label>
             <input
               id="busqueda-valor"
@@ -68,7 +85,7 @@ export function BusquedaConcesion() {
               spellCheck={false}
               required
               maxLength={40}
-              placeholder={por === "padron" ? "900101" : "3-01-02-25-1"}
+              placeholder={por === "padron" ? "900101" : jardin ? "IV-2-25" : "3-01-02-25-1"}
               value={valor}
               onChange={(e) => setValor(e.target.value)}
               aria-invalid={hayError ? true : undefined}
@@ -76,10 +93,11 @@ export function BusquedaConcesion() {
               className={`${CAMPO_SIMULADOR} font-mono`}
             />
           </div>
-          <button type="submit" disabled={pendiente} className={BOTON_SIMULADOR}>
-            <Search className="h-4 w-4" aria-hidden="true" />
-            {pendiente ? "Buscando…" : "Buscar"}
-          </button>
+          <BotonBuscar
+            key={estado.tipo === "error" && estado.espera ? estado.espera.marca : 0}
+            pendiente={pendiente}
+            espera={estado.tipo === "error" && estado.espera ? estado.espera.segundos : 0}
+          />
         </div>
       </form>
 
@@ -104,5 +122,35 @@ export function BusquedaConcesion() {
         ) : null}
       </div>
     </div>
+  );
+}
+
+/**
+ * Buscar, o la cuenta regresiva cuando la fuente pidió esperar (el límite de
+ * Dircem, 03/12/2026): mientras corre, el botón queda deshabilitado y nada se
+ * reintenta solo. La `key` cambia con cada respuesta, así la cuenta arranca de
+ * nuevo desde los segundos que mandó el servidor.
+ */
+function BotonBuscar({ pendiente, espera }: { pendiente: boolean; espera: number }) {
+  const [restante, setRestante] = useState(espera);
+  useEffect(() => {
+    if (restante <= 0) return;
+    const t = setTimeout(() => setRestante((s) => s - 1), 1000);
+    return () => clearTimeout(t);
+  }, [restante]);
+  return (
+    <button type="submit" disabled={pendiente || restante > 0} className={BOTON_SIMULADOR}>
+      {restante > 0 ? (
+        <>
+          <Clock className="h-4 w-4" aria-hidden="true" />
+          Disponible en {Math.floor(restante / 60)}:{String(restante % 60).padStart(2, "0")}
+        </>
+      ) : (
+        <>
+          <Search className="h-4 w-4" aria-hidden="true" />
+          {pendiente ? "Buscando…" : "Buscar"}
+        </>
+      )}
+    </button>
   );
 }

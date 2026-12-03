@@ -52,9 +52,13 @@ export default async function PaginaSimuladorRenovacion(props: PageProps<"/trami
         <AvisoBeta />
 
         {conBusqueda ? (
-          <section aria-label="Buscar por padrón o nomenclatura" className={`space-y-4 p-5 shadow-pub sm:p-6 ${TARJETA_SIMULADOR}`}>
+          <section
+            aria-label={config.busqueda === "dircem" ? "Buscar por padrón o ubicación" : "Buscar por padrón o nomenclatura"}
+            className={`space-y-4 p-5 shadow-pub sm:p-6 ${TARJETA_SIMULADOR}`}
+          >
             {config.busqueda === "prueba" ? <AvisoDatosDePrueba /> : null}
-            <BusquedaConcesion />
+            {/* 03/12/2026: con Dircem, la ubicación es sección-cuadro-lote del Jardín. */}
+            <BusquedaConcesion formato={config.busqueda === "dircem" ? "jardin" : "catastral"} />
           </section>
         ) : null}
 

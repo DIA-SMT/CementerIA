@@ -81,6 +81,11 @@ tenga los enlaces de la renovación online (`.env.example`); se toman con
 renovación, o `base` para buscar en las concesiones que cargue en
 /admin/concesiones (migración `*_concesiones`); nunca `prueba` en
 producción: son datos ficticios.
+`DIRCEM_SUP_URL` y `DIA_VISITANTE_CLAVE` (03/12/2026, opcionales, las dos
+juntas): la consulta a la base oficial de Dircem, con el acceso de
+**producción** (`dia_lector`) y una clave generada acá con `openssl rand -hex 32`;
+con ellas, `SIMULADOR_RENOVACION=dircem`. La primera prueba de la conexión,
+**una sola vez**: ver [dircem.md](dircem.md), "Publicar en la VPS".
 
 No van: `NODE_ENV` (la pone pm2), `TZ` (también), `ADJUNTOS_DIR`,
 `MIGRATE_DATABASE_URL`, `SUPABASE_ADMIN_URL`, `ADMIN_INICIAL_*`,

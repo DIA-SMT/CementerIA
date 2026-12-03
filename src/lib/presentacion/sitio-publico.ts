@@ -134,6 +134,22 @@ export const RENOVACION_ONLINE = {
     "Declaro estar registrado en CIDITuc con nivel 2 y tener toda la documentación requerida en formato digital para iniciar la validación de mi renovación.",
 } as const;
 
+/**
+ * La consulta de sepulturas con los datos oficiales de Dircem (03/12/2026,
+ * /consulta/sepulturas; docs/dircem.md). Solo existe con DIRCEM_SUP_URL.
+ */
+export const CONSULTA_SEPULTURAS = {
+  ruta: "/consulta/sepulturas",
+  etiqueta: "Sepulturas",
+  titulo: "Consultá una sepultura o nicho",
+  bajada: "Con el padrón, la ubicación o el expediente: los datos de la concesión, el contrato vigente y su historial.",
+  /** En /consulta, debajo del formulario del trámite. */
+  invitacion: "¿Buscás los datos de una sepultura, un nicho o un mausoleo?",
+  privacidad:
+    "Datos oficiales de la Dirección de Cementerios. No se muestra ningún dato de las personas (titulares ni solicitantes). " +
+    "Hay un límite de consultas seguidas: si aparece «Servidor ocupado», esperá la cuenta regresiva.",
+} as const;
+
 /** El nombre del sitio: el final del `<title>` de cada página interna (lo agrega el layout de `(publico)`). */
 export const TITULO_SITIO = "Cementerios de San Miguel de Tucumán";
 

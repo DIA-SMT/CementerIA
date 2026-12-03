@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { enVercel, problemasAlmacen, tipoDeAlmacen } from "@/lib/adjuntos/config";
+import { leerConfigDircem, type ConfigDircem } from "@/lib/dircem/config";
 import { cuilValido } from "@/lib/dominio/cuil";
 import { log } from "@/lib/log";
 
@@ -85,8 +86,16 @@ const ESQUEMA = z.object({
   // nomenclatura con datos ficticios (src/lib/dominio/publico/concesiones.ts),
   // para mostrarlo en staging; la página avisa que son de prueba. `base`
   // (30/11/2026): la búsqueda en el registro de concesiones que carga la
-  // Dirección en /admin/concesiones.
-  SIMULADOR_RENOVACION: z.enum(["manual", "prueba", "base"], { error: "tiene que ser manual, prueba o base" }).optional(),
+  // Dirección en /admin/concesiones. `dircem` (03/12/2026): la búsqueda en la
+  // base oficial de Dircem (src/lib/dircem/), que exige DIRCEM_SUP_URL.
+  SIMULADOR_RENOVACION: z
+    .enum(["manual", "prueba", "base", "dircem"], { error: "tiene que ser manual, prueba, base o dircem" })
+    .optional(),
+  // La consulta a la base de Dircem (03/12/2026, docs/dircem.md): la cadena de
+  // conexión que entregó Dircem y la clave propia para p_visitante. Van las dos
+  // o ninguna; se validan en leerConfigDircem() (src/lib/dircem/config.ts).
+  DIRCEM_SUP_URL: z.string().optional(),
+  DIA_VISITANTE_CLAVE: z.string().optional(),
 });
 
 export type PoliticaClave = "estricta" | "libre";
@@ -132,7 +141,12 @@ export interface Entorno {
    * /tramites/simulador-renovacion no existe. `busqueda`: de dónde salen las
    * concesiones al buscar por padrón o nomenclatura (null: sin búsqueda).
    */
-  simuladorRenovacion: { busqueda: "prueba" | "base" | null } | null;
+  simuladorRenovacion: { busqueda: "prueba" | "base" | "dircem" | null } | null;
+  /**
+   * La consulta a la base de Dircem (DIRCEM_SUP_URL y DIA_VISITANTE_CLAVE), o
+   * null: entonces /consulta/sepulturas y /api/dircem/* no existen (404).
+   */
+  dircem: ConfigDircem | null;
 }
 
 /**
@@ -293,6 +307,11 @@ export function leerEntorno(fuente: Readonly<Record<string, string | undefined>>
     problemas.push("MIGUE_API_KEY y MIGUE_DASHBOARD_URL: van las dos juntas (o ninguna, y no se reporta al tablero)");
   }
 
+  const dircem = leerConfigDircem(e.DIRCEM_SUP_URL, e.DIA_VISITANTE_CLAVE, problemas);
+  if (e.SIMULADOR_RENOVACION === "dircem" && !e.DIRCEM_SUP_URL && !e.DIA_VISITANTE_CLAVE) {
+    problemas.push("SIMULADOR_RENOVACION: con dircem hacen falta DIRCEM_SUP_URL y DIA_VISITANTE_CLAVE");
+  }
+
   if (problemas.length > 0) throw new EntornoInvalido(problemas);
 
   let devLogin: ConfigDevLogin = { habilitado: false };
@@ -322,6 +341,7 @@ export function leerEntorno(fuente: Readonly<Record<string, string | undefined>>
     },
     renovacionOnline: e.RENOVACION_ONLINE_URL ? { formularioUrl: e.RENOVACION_ONLINE_URL, dimUrl: e.DIM_URL ?? null } : null,
     simuladorRenovacion: e.SIMULADOR_RENOVACION ? { busqueda: e.SIMULADOR_RENOVACION === "manual" ? null : e.SIMULADOR_RENOVACION } : null,
+    dircem,
   };
 }
 
@@ -406,7 +426,15 @@ export function validarEntornoAlIniciar(fuente: Readonly<Record<string, string |
     perfilesPrueba: resultado.perfilesPrueba.size,
     migueModelo: resultado.migue.clave ? resultado.migue.modelo : null,
     migueTablero: resultado.migue.tablero !== null,
+    dircem: resultado.dircem ? (resultado.dircem.demo ? "demo" : "produccion") : null,
   });
+  // El acceso de prueba de Dircem en producción: no impide arrancar (puede ser
+  // un servidor de prueba), pero el sitio publicado tiene que usar dia_lector.
+  if (resultado.produccion && resultado.dircem?.demo) {
+    log.warn("entorno.dircem_demo_en_produccion", {
+      aviso: "DIRCEM_SUP_URL usa dia_lector_demo (el acceso de prueba) con NODE_ENV=production. El sitio publicado va con dia_lector.",
+    });
+  }
   // Sin la clave de OpenRouter Migue no se rompe: contesta con el buscador y
   // los atajos. Pero tiene que quedar a la vista en el log.
   if (!resultado.migue.clave) {

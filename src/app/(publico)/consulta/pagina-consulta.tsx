@@ -1,6 +1,8 @@
-import { ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { PaginaInterna } from "@/components/publico";
-import { PASOS_CONSULTA } from "@/lib/presentacion/sitio-publico";
+import { entorno } from "@/lib/entorno";
+import { CONSULTA_SEPULTURAS, PASOS_CONSULTA } from "@/lib/presentacion/sitio-publico";
 import { FormularioConsulta } from "./formulario-consulta";
 
 /**
@@ -44,6 +46,19 @@ export function PaginaConsulta({ numeroInicial, leerFragmento }: { numeroInicial
           </p>
         </div>
       </section>
+      {/* 03/12/2026: la consulta de sepulturas con los datos de Dircem, solo si está configurada. */}
+      {entorno().dircem ? (
+        <p className="mt-8 rounded-pub-tarjeta border border-pub-borde bg-pub-seccion p-4 text-[0.9375rem] text-pub-texto">
+          {CONSULTA_SEPULTURAS.invitacion}{" "}
+          <Link
+            href={CONSULTA_SEPULTURAS.ruta}
+            className="inline-flex items-center gap-1 rounded-sm font-semibold text-pub-enlace underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pub-foco"
+          >
+            Consultala por padrón o ubicación
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </p>
+      ) : null}
     </PaginaInterna>
   );
 }
