@@ -11,9 +11,11 @@ import { accionBuscarConcesion, type EstadoBusqueda } from "./acciones";
  * debajo los datos de la sepultura y el cálculo. Anda sin JavaScript (la
  * Server Action recibe el formulario común); con JavaScript, el foco va al
  * resultado o al error. Con la fuente de Dircem (03/12/2026, `formato`
- * jardin), la ubicación es sección-cuadro-lote ("IV-2-25").
+ * jardin), la ubicación es sección-cuadro-lote ("IV-2-25"). `ejemploPadron`,
+ * solo con los datos de prueba (uno de los ficticios): con datos reales, un
+ * padrón de ejemplo sería el de alguien.
  */
-export function BusquedaConcesion({ formato = "catastral" }: { formato?: FormatoUbicacion }) {
+export function BusquedaConcesion({ formato = "catastral", ejemploPadron }: { formato?: FormatoUbicacion; ejemploPadron?: string }) {
   const jardin = formato === "jardin";
   const [estado, enviar, pendiente] = useActionState<EstadoBusqueda, FormData>(accionBuscarConcesion, { tipo: "inicial" });
   // Controlados, y el formulario se envía a mano (onSubmit): React resetea el
@@ -85,7 +87,7 @@ export function BusquedaConcesion({ formato = "catastral" }: { formato?: Formato
               spellCheck={false}
               required
               maxLength={40}
-              placeholder={por === "padron" ? "900101" : jardin ? "IV-2-25" : "3-01-02-25-1"}
+              placeholder={por === "padron" ? (ejemploPadron ?? "Solo números") : jardin ? "IV-2-25" : "3-01-02-25-1"}
               value={valor}
               onChange={(e) => setValor(e.target.value)}
               aria-invalid={hayError ? true : undefined}

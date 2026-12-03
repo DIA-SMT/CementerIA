@@ -13,6 +13,7 @@ import {
   ResultadoSimulacion,
   TARJETA_SIMULADOR,
 } from "@/components/simulador-renovacion";
+import { CONCESIONES_PRUEBA } from "@/lib/dominio/publico/concesiones";
 import { calcularRenovacion } from "@/lib/dominio/publico/renovacion";
 import { entorno } from "@/lib/entorno";
 import { hoyEnTucuman } from "@/lib/fechas";
@@ -58,7 +59,10 @@ export default async function PaginaSimuladorRenovacion(props: PageProps<"/trami
           >
             {config.busqueda === "prueba" ? <AvisoDatosDePrueba /> : null}
             {/* 03/12/2026: con Dircem, la ubicación es sección-cuadro-lote del Jardín. */}
-            <BusquedaConcesion formato={config.busqueda === "dircem" ? "jardin" : "catastral"} />
+            <BusquedaConcesion
+              formato={config.busqueda === "dircem" ? "jardin" : "catastral"}
+              ejemploPadron={config.busqueda === "prueba" ? CONCESIONES_PRUEBA[0]?.padron : undefined}
+            />
           </section>
         ) : null}
 
