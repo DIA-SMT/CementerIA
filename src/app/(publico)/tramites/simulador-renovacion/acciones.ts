@@ -20,6 +20,12 @@ import { log, resumenError } from "@/lib/log";
  * src/lib/dominio/concesiones/) o, desde el 03/12/2026, la base oficial de
  * Dircem (`dircem`, src/lib/dircem/simulador.ts: padrón o sección-cuadro-lote,
  * con el límite por visitante de Dircem).
+ *
+ * 11/12/2026 (observaciones de la Dirección): con Dircem, la nomenclatura
+ * llega en tres campos (sección, cuadro y lote; el Jardín y la sepultura son
+ * fijos) y el cálculo se muestra recién cuando el titular revisó los datos y
+ * tocó Calcular. Con JavaScript eso pasa en el navegador; sin JavaScript, el
+ * botón vuelve a enviar la búsqueda con `calcular`.
  */
 
 export type EstadoBusqueda =
@@ -30,7 +36,25 @@ export type EstadoBusqueda =
    * distinta en cada respuesta, para que la cuenta arranque de nuevo.
    */
   | { tipo: "error"; por: BuscarPor; valor: string; mensaje: string; espera?: { segundos: number; marca: number } }
-  | { tipo: "ok"; por: BuscarPor; valor: string; concesion: ConcesionPublica; calculo: CalculoRenovacion; prueba: boolean };
+  | { tipo: "ok"; por: BuscarPor; valor: string; concesion: ConcesionPublica; calculo: CalculoRenovacion; prueba: boolean; calcular: boolean };
+
+/** Un campo de texto del formulario, recortado; si no viene, "". */
+function texto(datos: FormData, nombre: string, max: number): string {
+  const v = datos.get(nombre);
+  return typeof v === "string" ? v.slice(0, max).trim() : "";
+}
+
+/**
+ * Lo que se busca: el campo `valor` o, con la nomenclatura del Jardín en tres
+ * campos, "IV-2-25". Si falta alguno de los tres, "" (el mensaje de vacío).
+ */
+function valorDeBusqueda(por: BuscarPor, datos: FormData): string {
+  if (por === "nomenclatura" && datos.has("seccion")) {
+    const partes = [texto(datos, "seccion", 6), texto(datos, "cuadro", 6), texto(datos, "lote", 8)];
+    return partes.every(Boolean) ? partes.join("-") : "";
+  }
+  return texto(datos, "valor", 40);
+}
 
 function fuente(): FuenteConcesiones | null {
   const e = entorno();
@@ -41,8 +65,8 @@ function fuente(): FuenteConcesiones | null {
 
 export async function accionBuscarConcesion(_anterior: EstadoBusqueda, datos: FormData): Promise<EstadoBusqueda> {
   const por: BuscarPor = datos.get("por") === "nomenclatura" ? "nomenclatura" : "padron";
-  const crudo = datos.get("valor");
-  const valor = typeof crudo === "string" ? crudo.slice(0, 40).trim() : "";
+  const valor = valorDeBusqueda(por, datos);
+  const calcular = datos.get("calcular") === "1";
   const h = await headers();
 
   if (!envioDelMismoSitio(h)) {
@@ -53,7 +77,7 @@ export async function accionBuscarConcesion(_anterior: EstadoBusqueda, datos: Fo
   if (!f) return { tipo: "error", por, valor, mensaje: "La búsqueda no está disponible. Escribí la sección y el vencimiento más abajo." };
   const jardin = f.formatoUbicacion === "jardin";
   if (!valor) {
-    return { tipo: "error", por, valor, mensaje: por === "padron" ? "Escribí el número de padrón." : jardin ? "Escribí la sección, el cuadro y el lote." : "Escribí la nomenclatura catastral." };
+    return { tipo: "error", por, valor, mensaje: por === "padron" ? "Escribí el número de padrón." : jardin ? "Completá la sección, el cuadro y el lote." : "Escribí la nomenclatura catastral." };
   }
   if (normalizarBusqueda(por, valor, f.formatoUbicacion) === null) {
     return {
@@ -64,7 +88,7 @@ export async function accionBuscarConcesion(_anterior: EstadoBusqueda, datos: Fo
         por === "padron"
           ? "El padrón son solo números."
           : jardin
-            ? "Escribí la sección, el cuadro y el lote separados por guiones, por ejemplo IV-2-25 (la sección va de I a XL)."
+            ? "Revisá la sección, el cuadro y el lote: el cuadro es un número de 0 a 99 y el lote, de 0 a 9999."
             : "La nomenclatura son números separados por guiones, por ejemplo 3-01-02-25-1.",
     };
   }
@@ -76,7 +100,7 @@ export async function accionBuscarConcesion(_anterior: EstadoBusqueda, datos: Fo
     }
     if (!r.ok && r.motivo === "aviso") return { tipo: "error", por, valor, mensaje: r.mensaje };
     if (!r.ok) {
-      const cual = por === "padron" ? "ese padrón" : jardin ? "esa ubicación" : "esa nomenclatura";
+      const cual = por === "padron" ? "ese padrón" : "esa nomenclatura";
       return {
         tipo: "error",
         por,
@@ -86,7 +110,7 @@ export async function accionBuscarConcesion(_anterior: EstadoBusqueda, datos: Fo
     }
     const concesion = r.concesion;
     const calculo = calcularRenovacion({ seccion: concesion.seccion, ultimoVencimiento: concesion.ultimoVencimiento, hoy: hoyEnTucuman() });
-    return { tipo: "ok", por, valor, concesion, calculo, prueba: f.prueba };
+    return { tipo: "ok", por, valor, concesion, calculo, prueba: f.prueba, calcular };
   } catch (error) {
     log.error("simulador_renovacion.error_interno", resumenError(error));
     return { tipo: "error", por, valor, mensaje: "No pudimos hacer la búsqueda. Probá de nuevo en unos minutos." };

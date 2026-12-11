@@ -26,6 +26,10 @@ const FICHA = {
   tipo_monumento: "SEPULTURA/BOVEDA",
   ubicacion: renglon().ubicacion,
   padron: 900001,
+  titulo: 4512,
+  fecha_titulo: "2016-04-05",
+  libro: 12,
+  folio: 88,
   fecha_contrato: "2016-03-20",
   anios_contrato: 5,
   historial: [
@@ -62,6 +66,11 @@ describe("fuente dircem del simulador", () => {
         monumento: "Sepultura o bóveda",
         ultimoVencimiento: "2021-03-20",
         ubicacion: "Sección IV · Cuadro 2 · Lote 25",
+        catastrales: [
+          { etiqueta: "Título", valor: "Nº 4512 · 05/04/2016" },
+          { etiqueta: "Contrato vigente", valor: "Desde el 20/03/2016, por 5 años" },
+          { etiqueta: "Libro y folio", valor: "Libro 12 · Folio 88" },
+        ],
         datosAl: DATOS_AL,
       },
     });

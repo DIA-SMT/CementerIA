@@ -15,11 +15,16 @@ export const SIMULADOR_RENOVACION = {
   avisoBeta: `Simulador en prueba. El importe es orientativo y sale de la ${ORDENANZA_TARIFARIA}: el que vale es el de la boleta.`,
   alcance: "Por ahora calcula solo sepulturas del Cementerio Jardín. Para otro cementerio o monumento, consultá en la Dirección de Cementerios.",
   ayudaVencimiento: "Está en el título de la concesión o en la última boleta de renovación. Si no lo sabés, consultalo por WhatsApp.",
+  /**
+   * 11/12/2026, observaciones de la Dirección: sin el ítem de los intereses (es
+   * una consulta, no una liquidación) y los planes de pago con su texto.
+   */
   noIncluye: [
-    "Intereses por pago fuera de término: si corresponden, los suma la boleta.",
-    "Planes de pago: con más de un período atrasado, podés consultar la forma de pago al iniciar el trámite.",
+    "Planes de pago: las opciones y condiciones de planes de pago serán informadas presencialmente en la Dirección de Cementerios, conforme a lo establecido junto con la DIM (Dirección de Ingresos Municipales).",
     "La conservación: tiene que estar paga aparte (últimos 5 años).",
   ],
+  /** Entre los datos de la sepultura y el cálculo (11/12/2026). */
+  verificarDatos: "Revisá que sean los datos de tu sepultura y tocá Calcular.",
   aValidar: "Importe a confirmar por la Dirección",
   datosDePrueba: "Datos de prueba: probá con el padrón 900101, 900102 o 900103. No son concesiones reales.",
   mensajeWhatsapp: "Hola. Quiero consultar el último vencimiento de una sepultura del Cementerio Jardín para renovarla.",

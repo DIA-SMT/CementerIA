@@ -7,7 +7,7 @@ import {
   type ResultadoBusquedaConcesion,
 } from "@/lib/dominio/publico/concesiones";
 import { aRomano, numeroDeSeccion, SECCION_MAXIMA_JARDIN, sumarAnios } from "@/lib/dominio/publico/renovacion";
-import { esFechaValida, type FechaISO } from "@/lib/fechas";
+import { esFechaValida, formatearFecha, type FechaISO } from "@/lib/fechas";
 import {
   etiquetaCementerio,
   etiquetaMonumento,
@@ -84,6 +84,32 @@ export function ultimoVencimiento(ficha: Monumento): FechaISO | null {
   return candidatos.length === 0 ? null : candidatos.reduce((a, b) => (b > a ? b : a));
 }
 
+/** "Nº 123 · 05/04/2016", lo que haya de los dos; nada, "". */
+function numeroYFecha(numero: number | null, fecha: FechaISO | null): string {
+  return [numero === null ? "" : `Nº ${numero}`, fecha && esFechaValida(fecha) ? formatearFecha(fecha) : ""].filter(Boolean).join(" · ");
+}
+
+/**
+ * Título, contrato, expediente, libro y folio de la ficha (11/12/2026): lo que
+ * el titular tiene en sus papeles para reconocer la sepultura. Los mismos que
+ * muestra /consulta/sepulturas; sin dato, no van.
+ */
+export function datosCatastrales(ficha: Monumento): { etiqueta: string; valor: string }[] {
+  const contrato = [
+    ficha.fecha_contrato && esFechaValida(ficha.fecha_contrato) ? `Desde el ${formatearFecha(ficha.fecha_contrato)}` : "",
+    ficha.anios_contrato === null ? "" : `por ${ficha.anios_contrato} años`,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const libroYFolio = [ficha.libro === null ? "" : `Libro ${ficha.libro}`, ficha.folio === null ? "" : `Folio ${ficha.folio}`].filter(Boolean).join(" · ");
+  return [
+    { etiqueta: "Título", valor: numeroYFecha(ficha.titulo, ficha.fecha_titulo) },
+    { etiqueta: "Contrato vigente", valor: contrato },
+    { etiqueta: "Expediente", valor: numeroYFecha(ficha.expediente, ficha.fecha_expediente) },
+    { etiqueta: "Libro y folio", valor: libroYFolio },
+  ].filter((d) => d.valor !== "");
+}
+
 /** La ficha de Dircem como la concesión que muestra el simulador, sin datos de personas. */
 export function concesionDeFicha(ficha: Monumento): ConcesionPublica | { error: string } {
   const seccion = seccionEnRomanos(campo(ficha, "Sección"));
@@ -103,6 +129,7 @@ export function concesionDeFicha(ficha: Monumento): ConcesionPublica | { error: 
     monumento: etiquetaMonumento(ficha.tipo_monumento),
     ultimoVencimiento: vencimiento,
     ubicacion: [`Sección ${seccion}`, cuadro ? `Cuadro ${cuadro}` : "", `Lote ${campo(ficha, "Lote") || "—"}`].filter(Boolean).join(" · "),
+    catastrales: datosCatastrales(ficha),
     datosAl: ficha.datos_al,
   };
 }

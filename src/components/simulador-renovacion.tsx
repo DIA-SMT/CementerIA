@@ -47,6 +47,16 @@ export function AvisoDatosDePrueba() {
   );
 }
 
+/** Un dato que no se elige (el cementerio, el tipo): con el aspecto de un campo, sin serlo. */
+export function CampoFijo({ etiqueta, valor }: { etiqueta: string; valor: string }) {
+  return (
+    <div>
+      <p className="mb-1.5 block text-sm font-medium text-pub-texto">{etiqueta}</p>
+      <p className="flex min-h-11 items-center rounded-xl border border-pub-borde bg-pub-chip px-3 text-[0.9375rem] text-pub-texto">{valor}</p>
+    </div>
+  );
+}
+
 /**
  * El cálculo a mano: el cementerio (fijo, el Jardín), la sección y el último
  * vencimiento. GET a la misma página; el resultado va debajo.
@@ -70,10 +80,7 @@ export function FormularioManual({
         {titulo}
       </h2>
       <div className="grid gap-4 sm:grid-cols-3">
-        <div>
-          <p className="mb-1.5 block text-sm font-medium text-pub-texto">Cementerio</p>
-          <p className="flex min-h-11 items-center rounded-xl border border-pub-borde bg-pub-chip px-3 text-[0.9375rem] text-pub-texto">Jardín Norte</p>
-        </div>
+        <CampoFijo etiqueta="Cementerio" valor="Jardín Norte" />
         <div>
           <label htmlFor="simulador-seccion" className="mb-1.5 block text-sm font-medium text-pub-texto">
             Sección
@@ -142,6 +149,7 @@ export function DatosConcesion({ concesion }: { concesion: ConcesionPublica }) {
       ["Monumento", concesion.monumento],
       ["Nomenclatura catastral", concesion.nomenclatura],
       ["Padrón municipal", concesion.padron],
+      ...(concesion.catastrales ?? []).map((d): [string, string] => [d.etiqueta, d.valor]),
       ["Último vencimiento", formatearFecha(concesion.ultimoVencimiento)],
     ] as [string, string][]
   ).filter(([, valor]) => valor !== "");

@@ -39,6 +39,12 @@ export interface ConcesionPublica {
    * la trae así (Dircem, 03/12/2026); si no, se arma con sección, lote y número.
    */
   ubicacion?: string;
+  /**
+   * Más datos catastrales para que el titular reconozca su sepultura antes de
+   * calcular (11/12/2026, observaciones de la Dirección): título, contrato,
+   * expediente, libro y folio, ya armados. Solo los que la fuente tiene.
+   */
+  catastrales?: { etiqueta: string; valor: string }[];
   /** Hasta cuándo están al día los datos de la fuente (Dircem: «Datos al»), un instante ISO. */
   datosAl?: string | null;
 }
