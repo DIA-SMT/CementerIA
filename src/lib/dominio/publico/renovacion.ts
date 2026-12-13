@@ -18,11 +18,11 @@ import { esFechaValida, type FechaISO } from "@/lib/fechas";
  * - **Derecho de oficina:** no se suma (`DERECHO_OFICINA` en null), como en
  *   la constancia que mandó la Dirección. Si la ordenanza lo sigue cobrando,
  *   se carga acá su importe.
- * - **Importes:** el del sector A sale de la constancia de la Dirección
- *   ($ 33.303); los de B y C, de la foto de la ordenanza, que está torcida
- *   (`aValidar`).
- * - Sin intereses por pago fuera de término ni planes de pago: los da la
- *   boleta de la DIM. El simulador lo dice.
+ * - **Importes:** los confirmó la Dirección el 13/12/2026: A $ 31.303 (la
+ *   constancia de ejemplo decía 33.303), B $ 26.013 y C $ 20.884.
+ *   `aValidar` queda para cuando cambie la ordenanza y falte confirmar.
+ * - Sin intereses por pago fuera de término ni planes de pago: es una
+ *   consulta, no una liquidación. El simulador dice dónde se informan los planes.
  */
 
 export const ORDENANZA_TARIFARIA = "Ordenanza Tarifaria N° 5487/2025";
@@ -47,9 +47,9 @@ export interface SectorTarifario {
 
 /** "Arrendamiento/Renovaciones x 5 años", Cementerio Jardín, sepulturas (tasa 175). */
 export const SECTORES_JARDIN: readonly SectorTarifario[] = [
-  { codigo: "A", nombre: "Sector A", secciones: "Secciones I a IV", desde: 1, hasta: 4, importe: 33_303, aValidar: false },
-  { codigo: "B", nombre: "Sector B", secciones: "Secciones V a X", desde: 5, hasta: 10, importe: 26_013, aValidar: true },
-  { codigo: "C", nombre: "Sector C", secciones: "Secciones XI en adelante", desde: 11, hasta: null, importe: 20_884, aValidar: true },
+  { codigo: "A", nombre: "Sector A", secciones: "Secciones I a IV", desde: 1, hasta: 4, importe: 31_303, aValidar: false },
+  { codigo: "B", nombre: "Sector B", secciones: "Secciones V a X", desde: 5, hasta: 10, importe: 26_013, aValidar: false },
+  { codigo: "C", nombre: "Sector C", secciones: "Secciones XI en adelante", desde: 11, hasta: null, importe: 20_884, aValidar: false },
 ];
 
 /** El derecho de oficina, si se suma a la renovación online. null: no se cobra. */

@@ -58,13 +58,13 @@ describe("sumarAnios", () => {
 });
 
 describe("calcularRenovacion", () => {
-  it("la constancia de la Dirección: sección I, vence el 17/11/2026, un período de $ 33.303", () => {
+  it("sección I, vence el 17/11/2026: un período de $ 31.303 (importe confirmado el 13/12/2026)", () => {
     const r = ok(calcularRenovacion({ seccion: "I", ultimoVencimiento: "2026-11-17", hoy: "2026-11-17" }));
     expect(r.vencida).toBe(false);
     expect(r.periodos).toEqual([{ desde: "2026-11-17", hasta: "2031-11-17", vencido: false }]);
     expect(r.nuevoVencimiento).toBe("2031-11-17");
     expect(r.sector.codigo).toBe("A");
-    expect(r.total).toBe(33_303);
+    expect(r.total).toBe(31_303);
   });
 
   it("vigente: renueva un período desde el vencimiento, no desde hoy", () => {
@@ -80,7 +80,7 @@ describe("calcularRenovacion", () => {
     const r = ok(calcularRenovacion({ seccion: "II", ultimoVencimiento: "2024-05-10", hoy: HOY }));
     expect(r.vencida).toBe(true);
     expect(r.periodos).toEqual([{ desde: "2024-05-10", hasta: "2029-05-10", vencido: false }]);
-    expect(r.total).toBe(33_303);
+    expect(r.total).toBe(31_303);
   });
 
   it("con varios períodos atrasados: uno por cada 5 años hasta pasar hoy", () => {
@@ -103,7 +103,7 @@ describe("calcularRenovacion", () => {
     expect(ok(calcularRenovacion({ seccion: "I", ultimoVencimiento: "2026-12-01", hoy: HOY })).derechoOficina).toBeNull();
     const r = ok(calcularRenovacion({ seccion: "I", ultimoVencimiento: "2026-12-01", hoy: HOY, derechoOficina: { importe: 1_000 } }));
     expect(r.derechoOficina).toBe(1_000);
-    expect(r.total).toBe(34_303);
+    expect(r.total).toBe(32_303);
   });
 
   it("rechaza lo que no se puede simular", () => {
