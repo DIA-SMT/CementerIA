@@ -35,7 +35,7 @@ export const MONUMENTO_REGISTRO = "SEPULTURA";
 export const POR_PAGINA_CONCESIONES = 50;
 export const MAXIMO_BUSQUEDAS_IP = 30;
 export const VENTANA_MINUTOS = 15;
-export const MENSAJE_LIMITE_BUSQUEDAS = `Hiciste muchas búsquedas seguidas. Esperá ${VENTANA_MINUTOS} minutos y volvé a probar, o escribí la sección y el vencimiento a mano.`;
+export const MENSAJE_LIMITE_BUSQUEDAS = `Hiciste muchas búsquedas seguidas. Esperá ${VENTANA_MINUTOS} minutos y volvé a probar.`;
 
 type MetodosDeLectura = "findUnique" | "findFirst" | "findMany" | "count";
 type SoloLectura<D> = Pick<D, Extract<keyof D, MetodosDeLectura>>;

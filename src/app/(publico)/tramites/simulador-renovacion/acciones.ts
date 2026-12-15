@@ -74,7 +74,7 @@ export async function accionBuscarConcesion(_anterior: EstadoBusqueda, datos: Fo
     return { tipo: "error", por, valor, mensaje: "No pudimos validar el envío del formulario. Recargá la página y volvé a probar." };
   }
   const f = fuente();
-  if (!f) return { tipo: "error", por, valor, mensaje: "La búsqueda no está disponible. Escribí la sección y el vencimiento más abajo." };
+  if (!f) return { tipo: "error", por, valor, mensaje: "La búsqueda no está disponible por ahora. Consultá el importe por WhatsApp con la Dirección de Cementerios." };
   const jardin = f.formatoUbicacion === "jardin";
   if (!valor) {
     return { tipo: "error", por, valor, mensaje: por === "padron" ? "Escribí el número de padrón." : jardin ? "Completá la sección, el cuadro y el lote." : "Escribí la nomenclatura catastral." };
@@ -105,7 +105,7 @@ export async function accionBuscarConcesion(_anterior: EstadoBusqueda, datos: Fo
         tipo: "error",
         por,
         valor,
-        mensaje: `No encontramos una sepultura con ${cual}. Revisalo o escribí la sección y el vencimiento más abajo.`,
+        mensaje: `No encontramos una sepultura con ${cual}. Revisá los datos o consultá por WhatsApp con la Dirección de Cementerios.`,
       };
     }
     const concesion = r.concesion;

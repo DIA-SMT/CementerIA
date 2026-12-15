@@ -15,9 +15,8 @@ import { esFechaValida, type FechaISO } from "@/lib/fechas";
  *   años, hasta cubrir el día de hoy: con el contrato vigente o vencido hace
  *   menos de 5 años, un período; con más atraso, uno más por cada 5 años. Cada
  *   período al importe vigente de la ordenanza.
- * - **Derecho de oficina:** no se suma (`DERECHO_OFICINA` en null), como en
- *   la constancia que mandó la Dirección. Si la ordenanza lo sigue cobrando,
- *   se carga acá su importe.
+ * - **Derecho de oficina:** $ 874, una vez por liquidación (lo pidió la
+ *   Dirección el 15/12/2026). Si deja de cobrarse, `DERECHO_OFICINA` en null.
  * - **Importes:** los confirmó la Dirección el 13/12/2026: A $ 31.303 (la
  *   constancia de ejemplo decía 33.303), B $ 26.013 y C $ 20.884.
  *   `aValidar` queda para cuando cambie la ordenanza y falte confirmar.
@@ -53,7 +52,7 @@ export const SECTORES_JARDIN: readonly SectorTarifario[] = [
 ];
 
 /** El derecho de oficina, si se suma a la renovación online. null: no se cobra. */
-export const DERECHO_OFICINA: { importe: number } | null = null;
+export const DERECHO_OFICINA: { importe: number } | null = { importe: 874 };
 
 // ---------------------------------------------------------------------------
 // Secciones en números romanos

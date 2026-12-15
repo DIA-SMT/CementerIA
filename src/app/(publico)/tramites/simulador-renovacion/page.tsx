@@ -31,7 +31,8 @@ export const metadata: Metadata = { title: SIMULADOR_RENOVACION.titulo, descript
  * Jardín y hasta cuándo queda, en beta. Sin SIMULADOR_RENOVACION la página no
  * existe; con `prueba`, arriba va la búsqueda por padrón o nomenclatura (datos
  * ficticios hasta el enlace de la DIM). El cálculo a mano es un GET:
- * `?seccion=IV&vencimiento=2021-11-17`.
+ * `?seccion=IV&vencimiento=2021-11-17`, y desde el 15/12/2026 está solo sin
+ * búsqueda (`manual`): con la búsqueda, la Dirección no lo quiere.
  */
 export default async function PaginaSimuladorRenovacion(props: PageProps<"/tramites/simulador-renovacion">) {
   await connection();
@@ -39,10 +40,10 @@ export default async function PaginaSimuladorRenovacion(props: PageProps<"/trami
   const config = e.simuladorRenovacion;
   if (!config) notFound();
 
-  const manual = leerParametrosSimulador(await props.searchParams);
+  const conBusqueda = config.busqueda !== null;
+  const manual = conBusqueda ? null : leerParametrosSimulador(await props.searchParams);
   const calculo = manual ? calcularRenovacion({ seccion: manual.seccion, ultimoVencimiento: manual.vencimiento, hoy: hoyEnTucuman() }) : null;
   const whatsapp = enlaceWhatsapp(RENOVACION_ONLINE.whatsapp, SIMULADOR_RENOVACION.mensajeWhatsapp);
-  const conBusqueda = config.busqueda !== null;
 
   return (
     <PaginaInterna
@@ -66,16 +67,20 @@ export default async function PaginaSimuladorRenovacion(props: PageProps<"/trami
           </section>
         ) : null}
 
-        <section aria-label="Calcular con la sección y el vencimiento" className={`p-5 shadow-pub sm:p-6 ${TARJETA_SIMULADOR}`}>
-          <FormularioManual
-            titulo={conBusqueda ? "O escribí la sección y el vencimiento" : "Escribí la sección y el último vencimiento"}
-            seccion={manual?.seccion ?? ""}
-            vencimiento={manual?.vencimiento ?? ""}
-            error={calculo && !calculo.ok ? calculo : null}
-          />
-        </section>
-
-        {calculo?.ok ? <ResultadoSimulacion resultado={calculo.resultado} id="resultado-manual" /> : null}
+        {/* 15/12/2026: con la búsqueda, la Dirección no quiere el cálculo a mano (el vencimiento sale de su base). */}
+        {conBusqueda ? null : (
+          <>
+            <section aria-label="Calcular con la sección y el vencimiento" className={`p-5 shadow-pub sm:p-6 ${TARJETA_SIMULADOR}`}>
+              <FormularioManual
+                titulo="Escribí la sección y el último vencimiento"
+                seccion={manual?.seccion ?? ""}
+                vencimiento={manual?.vencimiento ?? ""}
+                error={calculo && !calculo.ok ? calculo : null}
+              />
+            </section>
+            {calculo?.ok ? <ResultadoSimulacion resultado={calculo.resultado} id="resultado-manual" /> : null}
+          </>
+        )}
 
         <QueNoIncluye />
 
@@ -95,12 +100,14 @@ export default async function PaginaSimuladorRenovacion(props: PageProps<"/trami
             )}{" "}
             (Dirección de Cementerios) o acercate a Mesa de Entradas.
           </p>
-          {e.renovacionOnline ? (
-            <Link href={RENOVACION_ONLINE.ruta} className={`mt-3 inline-flex items-center gap-1 ${ENLACE_SIMULADOR}`}>
-              Ver requisitos e iniciar la renovación online
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          ) : null}
+          {/* 15/12/2026: los requisitos siempre a mano; sin la renovación online, los de la tarjeta de /tramites. */}
+          <Link
+            href={e.renovacionOnline ? RENOVACION_ONLINE.ruta : SIMULADOR_RENOVACION.requisitos}
+            className={`mt-3 inline-flex items-center gap-1 ${ENLACE_SIMULADOR}`}
+          >
+            {e.renovacionOnline ? "Ver requisitos e iniciar la renovación online" : "Ver los requisitos para renovar"}
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </section>
       </div>
     </PaginaInterna>

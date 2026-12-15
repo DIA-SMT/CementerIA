@@ -921,7 +921,8 @@ export function ContenidoTramites({
   return (
     <ul className="grid gap-5 md:grid-cols-2">
       {datos.tramites.map((t) => (
-        <li key={t.codigo} className={`flex flex-col gap-2.5 p-5 ${TARJETA}`}>
+        // El id, para enlazar una tarjeta: el simulador lleva a #tramite-renovacion (15/12/2026).
+        <li key={t.codigo} id={`tramite-${t.codigo.toLowerCase()}`} className={`flex scroll-mt-24 flex-col gap-2.5 p-5 ${TARJETA}`}>
           <h2 className="text-[1.0625rem] font-bold text-pub-titulo">{t.nombre}</h2>
           {t.modalidades.length > 0 ? <p className="text-sm text-pub-texto-secundario">Modalidades: {t.modalidades.join(" · ")}</p> : null}
           <p className="text-[0.8125rem] font-bold text-pub-texto">Qué tenés que traer</p>

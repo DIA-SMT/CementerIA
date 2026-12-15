@@ -113,10 +113,10 @@ export function datosCatastrales(ficha: Monumento): { etiqueta: string; valor: s
 /** La ficha de Dircem como la concesión que muestra el simulador, sin datos de personas. */
 export function concesionDeFicha(ficha: Monumento): ConcesionPublica | { error: string } {
   const seccion = seccionEnRomanos(campo(ficha, "Sección"));
-  if (!seccion) return { error: "No pudimos leer la sección de esa sepultura. Escribí la sección y el vencimiento más abajo." };
+  if (!seccion) return { error: "No pudimos leer la sección de esa sepultura. Consultá el importe por WhatsApp con la Dirección de Cementerios." };
   const vencimiento = ultimoVencimiento(ficha);
   if (!vencimiento) {
-    return { error: "La Dirección no tiene registrado el vencimiento de esa sepultura. Si lo sabés, escribilo más abajo con la sección." };
+    return { error: "La Dirección no tiene registrado el vencimiento de esa sepultura. Consultalo por WhatsApp con la Dirección de Cementerios." };
   }
   const cuadro = campo(ficha, "Cuadro");
   return {

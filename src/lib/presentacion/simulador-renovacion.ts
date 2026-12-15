@@ -7,6 +7,8 @@ import { ORDENANZA_TARIFARIA } from "@/lib/dominio/publico/renovacion";
  */
 export const SIMULADOR_RENOVACION = {
   ruta: "/tramites/simulador-renovacion",
+  /** Los requisitos de la renovación: la tarjeta de /tramites (landing.tsx, ContenidoTramites), 15/12/2026. */
+  requisitos: "/tramites#tramite-renovacion",
   etiqueta: "Simulador",
   titulo: "Simulá la renovación de tu sepultura",
   bajada: "Calculá cuánto sale renovar una sepultura del Cementerio Jardín y hasta cuándo queda.",

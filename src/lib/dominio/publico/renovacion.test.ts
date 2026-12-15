@@ -58,13 +58,15 @@ describe("sumarAnios", () => {
 });
 
 describe("calcularRenovacion", () => {
-  it("sección I, vence el 17/11/2026: un período de $ 31.303 (importe confirmado el 13/12/2026)", () => {
+  it("sección I, vence el 17/11/2026: un período de $ 31.303 más el derecho de oficina ($ 874)", () => {
     const r = ok(calcularRenovacion({ seccion: "I", ultimoVencimiento: "2026-11-17", hoy: "2026-11-17" }));
     expect(r.vencida).toBe(false);
     expect(r.periodos).toEqual([{ desde: "2026-11-17", hasta: "2031-11-17", vencido: false }]);
     expect(r.nuevoVencimiento).toBe("2031-11-17");
     expect(r.sector.codigo).toBe("A");
-    expect(r.total).toBe(31_303);
+    expect(r.subtotal).toBe(31_303);
+    expect(r.derechoOficina).toBe(874);
+    expect(r.total).toBe(31_303 + 874);
   });
 
   it("vigente: renueva un período desde el vencimiento, no desde hoy", () => {
@@ -73,14 +75,14 @@ describe("calcularRenovacion", () => {
     expect(r.vencida).toBe(false);
     expect(r.periodos).toHaveLength(1);
     expect(r.nuevoVencimiento).toBe("2032-03-10");
-    expect(r.total).toBe(26_013);
+    expect(r.total).toBe(26_013 + 874);
   });
 
   it("vencida hace menos de 5 años: un período, que ya empezó", () => {
     const r = ok(calcularRenovacion({ seccion: "II", ultimoVencimiento: "2024-05-10", hoy: HOY }));
     expect(r.vencida).toBe(true);
     expect(r.periodos).toEqual([{ desde: "2024-05-10", hasta: "2029-05-10", vencido: false }]);
-    expect(r.total).toBe(31_303);
+    expect(r.total).toBe(31_303 + 874);
   });
 
   it("con varios períodos atrasados: uno por cada 5 años hasta pasar hoy", () => {
@@ -91,7 +93,8 @@ describe("calcularRenovacion", () => {
       { desde: "2026-03-20", hasta: "2031-03-20", vencido: false },
     ]);
     expect(r.subtotal).toBe(3 * 20_884);
-    expect(r.total).toBe(3 * 20_884);
+    // El derecho de oficina va una sola vez, no por período.
+    expect(r.total).toBe(3 * 20_884 + 874);
   });
 
   it("si el período termina justo hoy, hace falta uno más", () => {
@@ -100,7 +103,9 @@ describe("calcularRenovacion", () => {
   });
 
   it("suma el derecho de oficina solo si se cobra", () => {
-    expect(ok(calcularRenovacion({ seccion: "I", ultimoVencimiento: "2026-12-01", hoy: HOY })).derechoOficina).toBeNull();
+    const sin = ok(calcularRenovacion({ seccion: "I", ultimoVencimiento: "2026-12-01", hoy: HOY, derechoOficina: null }));
+    expect(sin.derechoOficina).toBeNull();
+    expect(sin.total).toBe(31_303);
     const r = ok(calcularRenovacion({ seccion: "I", ultimoVencimiento: "2026-12-01", hoy: HOY, derechoOficina: { importe: 1_000 } }));
     expect(r.derechoOficina).toBe(1_000);
     expect(r.total).toBe(32_303);
