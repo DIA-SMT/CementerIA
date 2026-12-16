@@ -1,7 +1,8 @@
-import { Calculator, CircleAlert, FlaskConical, Info } from "lucide-react";
+import { Calculator, CircleAlert, ClipboardList, FlaskConical, Info } from "lucide-react";
 import type { ConcesionPublica } from "@/lib/dominio/publico/concesiones";
 import { SECCIONES_JARDIN, type CalculoRenovacion, type ResultadoRenovacion } from "@/lib/dominio/publico/renovacion";
 import { formatearFecha, formatearFechaHora } from "@/lib/fechas";
+import { enlaceWhatsapp } from "@/lib/presentacion/enlaces";
 import { formatearPesos, SIMULADOR_RENOVACION, textoPeriodos } from "@/lib/presentacion/simulador-renovacion";
 
 /**
@@ -179,7 +180,7 @@ export function DatosConcesion({ concesion }: { concesion: ConcesionPublica }) {
 /** El estado del contrato, los períodos con su importe y el total. */
 export function ResultadoSimulacion({ resultado, nivel = 2, id }: { resultado: ResultadoRenovacion; nivel?: 2 | 3; id: string }) {
   const r = resultado;
-  const atrasados = r.periodos.filter((p) => p.vencido).length;
+  const vencidos = r.periodos.filter((p) => p.vencido).length;
   const Titulo = nivel === 2 ? "h2" : "h3";
   return (
     <section aria-labelledby={`${id}-titulo`} className={`p-5 shadow-pub sm:p-6 ${TARJETA_SIMULADOR}`}>
@@ -190,7 +191,7 @@ export function ResultadoSimulacion({ resultado, nivel = 2, id }: { resultado: R
         {r.vencida ? (
           <>
             La concesión está <strong>vencida desde el {formatearFecha(r.ultimoVencimiento)}</strong>
-            {atrasados > 0 ? `, con ${textoPeriodos(atrasados)} atrasado${atrasados === 1 ? "" : "s"}` : ""}.
+            {vencidos > 0 ? `, con ${textoPeriodos(vencidos)} vencido${vencidos === 1 ? "" : "s"}` : ""}.
           </>
         ) : (
           <>
@@ -225,7 +226,7 @@ export function ResultadoSimulacion({ resultado, nivel = 2, id }: { resultado: R
               <tr key={p.desde} className="border-b border-pub-borde">
                 <td className="py-2 pr-3 text-pub-texto">
                   {i + 1}
-                  {p.vencido ? <span className="mt-1 block w-fit rounded-full bg-pub-error-fondo px-2 py-0.5 text-[0.75rem] font-semibold text-pub-error sm:mt-0 sm:ml-2 sm:inline">Atrasado</span> : null}
+                  {p.vencido ? <span className="mt-1 block w-fit rounded-full bg-pub-error-fondo px-2 py-0.5 text-[0.75rem] font-semibold text-pub-error sm:mt-0 sm:ml-2 sm:inline">Vencido</span> : null}
                 </td>
                 <td className="py-2 pr-3 text-pub-texto">
                   {formatearFecha(p.desde)} al {formatearFecha(p.hasta)}
@@ -259,6 +260,53 @@ export function ResultadoSimulacion({ resultado, nivel = 2, id }: { resultado: R
         Pagando {r.periodos.length === 1 ? "este período" : `los ${textoPeriodos(r.periodos.length)}`}, la concesión queda vigente hasta el{" "}
         <strong>{formatearFecha(r.nuevoVencimiento)}</strong>.
       </p>
+    </section>
+  );
+}
+
+/**
+ * Lo que hay que presentar para renovar (16/12/2026, el documento de la
+ * Dirección). Los pedidos por WhatsApp llevan el enlace con su mensaje.
+ */
+export function RequisitosRenovacion({ telefono }: { telefono: string }) {
+  const { personas, juridicas } = SIMULADOR_RENOVACION.requisitos;
+  const lista = "mt-2 list-disc space-y-1.5 pl-[18px] text-[0.9375rem] text-pub-texto marker:text-pub-enlace";
+  return (
+    <section id="requisitos" aria-labelledby="titulo-requisitos" className={`scroll-mt-24 p-5 sm:p-6 ${TARJETA_SIMULADOR}`}>
+      <h2 id="titulo-requisitos" className="flex items-center gap-2 text-[1.0625rem] font-bold text-pub-titulo">
+        <ClipboardList className="h-5 w-5 shrink-0 text-pub-enlace" aria-hidden="true" />
+        Requisitos para renovar
+      </h2>
+      <ul className={lista}>
+        {personas.map((r) => {
+          const enlace = "whatsapp" in r ? enlaceWhatsapp(telefono, r.whatsapp.mensaje) : null;
+          return (
+            <li key={r.texto}>
+              {r.texto}
+              {"whatsapp" in r ? (
+                <span className="text-pub-texto-secundario">
+                  {" "}
+                  {r.whatsapp.aviso}{" "}
+                  {enlace ? (
+                    <a href={enlace} target="_blank" rel="noopener noreferrer" className={ENLACE_SIMULADOR}>
+                      {telefono}
+                    </a>
+                  ) : (
+                    <strong className="text-pub-titulo">{telefono}</strong>
+                  )}
+                  .
+                </span>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+      <h3 className="mt-4 text-[0.9375rem] font-bold text-pub-titulo">Si el titular es una persona jurídica (asociación o sociedad), además:</h3>
+      <ul className={lista}>
+        {juridicas.map((t) => (
+          <li key={t}>{t}</li>
+        ))}
+      </ul>
     </section>
   );
 }

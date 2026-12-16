@@ -7,8 +7,31 @@ import { ORDENANZA_TARIFARIA } from "@/lib/dominio/publico/renovacion";
  */
 export const SIMULADOR_RENOVACION = {
   ruta: "/tramites/simulador-renovacion",
-  /** Los requisitos de la renovación: la tarjeta de /tramites (landing.tsx, ContenidoTramites), 15/12/2026. */
-  requisitos: "/tramites#tramite-renovacion",
+  /**
+   * Los requisitos de la renovación, del documento de la Dirección «Renovación
+   * de Concesión» (16/12/2026). Van en el simulador y no salen de las
+   * plantillas del expediente (la tarjeta de /tramites): esas son las que
+   * controla el personal y cambiarlas es publicar versiones nuevas en la base.
+   * `whatsapp`: el pedido que se hace por WhatsApp, con su mensaje.
+   */
+  requisitos: {
+    personas: [
+      { texto: "Fotocopia del DNI (frente y dorso)." },
+      { texto: "Fotocopia de una boleta de servicio, para verificar el domicilio." },
+      {
+        texto: "Informe técnico.",
+        whatsapp: { aviso: "Podés pedirlo por WhatsApp al", mensaje: "Hola. Quiero pedir el informe técnico de una sepultura para renovarla." },
+      },
+      {
+        texto: "Tener pagos los últimos 5 años de conservación.",
+        whatsapp: {
+          aviso: "Podés pedir el estado de cuenta o la boleta por WhatsApp al",
+          mensaje: "Hola. Quiero pedir el estado de cuenta de conservación de los últimos 5 años para renovar una sepultura.",
+        },
+      },
+    ],
+    juridicas: ["Personería jurídica de la asociación o sociedad.", "Acta de asamblea con la designación de autoridades vigentes."],
+  },
   etiqueta: "Simulador",
   titulo: "Simulá la renovación de tu sepultura",
   bajada: "Calculá cuánto sale renovar una sepultura del Cementerio Jardín y hasta cuándo queda.",

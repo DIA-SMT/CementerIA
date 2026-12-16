@@ -10,6 +10,7 @@ import {
   ENLACE_SIMULADOR,
   FormularioManual,
   QueNoIncluye,
+  RequisitosRenovacion,
   ResultadoSimulacion,
   TARJETA_SIMULADOR,
 } from "@/components/simulador-renovacion";
@@ -82,6 +83,8 @@ export default async function PaginaSimuladorRenovacion(props: PageProps<"/trami
           </>
         )}
 
+        <RequisitosRenovacion telefono={RENOVACION_ONLINE.whatsapp} />
+
         <QueNoIncluye />
 
         <section aria-labelledby="titulo-seguir" className={`p-5 sm:p-6 ${TARJETA_SIMULADOR} bg-pub-seccion`}>
@@ -100,14 +103,13 @@ export default async function PaginaSimuladorRenovacion(props: PageProps<"/trami
             )}{" "}
             (Dirección de Cementerios) o acercate a Mesa de Entradas.
           </p>
-          {/* 15/12/2026: los requisitos siempre a mano; sin la renovación online, los de la tarjeta de /tramites. */}
-          <Link
-            href={e.renovacionOnline ? RENOVACION_ONLINE.ruta : SIMULADOR_RENOVACION.requisitos}
-            className={`mt-3 inline-flex items-center gap-1 ${ENLACE_SIMULADOR}`}
-          >
-            {e.renovacionOnline ? "Ver requisitos e iniciar la renovación online" : "Ver los requisitos para renovar"}
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          {/* 16/12/2026: los requisitos van en la página (RequisitosRenovacion); con la renovación online, también su enlace. */}
+          {e.renovacionOnline ? (
+            <Link href={RENOVACION_ONLINE.ruta} className={`mt-3 inline-flex items-center gap-1 ${ENLACE_SIMULADOR}`}>
+              Iniciar la renovación online
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          ) : null}
         </section>
       </div>
     </PaginaInterna>
