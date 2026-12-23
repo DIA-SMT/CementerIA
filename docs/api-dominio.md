@@ -2522,6 +2522,7 @@ pública".
 | `@/lib/dominio/sitio/validacion` | `LARGOS`, `FOTOS_SITIO` (las fotos ilustrativas del kit), `EntradaFotoSitio` y `EntradaEditarFoto` (30/10/2026), `esUrlMapa()`, `esUrlHttps()`, `esCorreo()`, `limpiarLinea()`, `limpiarParrafos()`, los esquemas zod de cada entrada, `novedadVigente()` y `fechasProximas()`. Puro |
 | `@/lib/dominio/sitio/admin` | Lo de la administración: `contenidoSitioAdmin`, `guardarCementerioSitio`, `guardarRecorrido`, `agregarFechaRecorrido`, `quitarFechaRecorrido`, `guardarNovedad`, `quitarNovedad`, `guardarContacto`, `guardarPregunta` |
 | `@/lib/dominio/sitio/lectura` | `contenidoSitioPublico(leer, ahora)`: lo que ve la página, sin sesión |
+| `guardarPatrimonio`, `fichasDeCementerio` | 23/12/2026: las fichas de patrimonio de cada cementerio, en `admin.ts` y `lectura.ts` (25.8) |
 | `@/lib/dominio/sitio/fotos` | 30/10/2026: `subirFotoSitio`, `autorizarSubidaFoto`, `confirmarSubidaFoto`, `guardarFotoSitio`, `bajaFotoSitio`, `fotosSitioAdmin` (25.7) |
 | `@/lib/dominio/sitio/imagenes` | 30/10/2026: `ImagenSitio` (la foto como la muestra la página), `urlFotoSitio`, `imagenDeKit`, `imagenSubida`, `imagenDeFila`, `ilustrativasDe`. Puro |
 | `@/lib/imagenes/tipos` | 30/10/2026: los límites (15 MB, 600 px, proporción, 100 MP, 200 activas), los magic bytes (`detectarTipoFoto`, `rechazoPorCabecera`), `rechazoPorMedidas` y los mensajes. Puro (también en el navegador) |
@@ -2610,6 +2611,7 @@ campo (`ErrorDominio("validacion")`). Un guardado que no cambia nada no escribe
 - `guardarContacto(usuario, { domicilio, horario, telefono, correo, mapaUrl }, motivo?)`:
   la fila 1, alta o modificación.
 - `guardarPregunta(usuario, { id?, pregunta, respuesta, orden, activa }, motivo?)`.
+- `guardarPatrimonio(usuario, { … }, motivo?)` (23/12/2026): 25.8.
 
 La pantalla (`src/app/(app)/admin/sitio-publico/`): pestañas Cementerios,
 Recorridos (con el diálogo de sus fechas: agregar y quitar), Novedades,
@@ -2622,7 +2624,8 @@ salen en el inicio y en `/horarios`), y su recorrido guiado
 (`admin-sitio-publico`). Una sola Server Action, `accionSitio`, con
 `procesarSitio` (`accion`: `cementerio`, `recorrido`, `fecha`,
 `quitar_fecha`, `novedad`, `quitar_novedad`, `contacto`,
-`pregunta` y, desde el 30/10/2026, `foto` y `baja_foto`; la subida de una
+`pregunta`, desde el 30/10/2026, `foto` y `baja_foto`, y desde el
+23/12/2026, `patrimonio` (con su pestaña, Patrimonio); la subida de una
 foto no es una Server Action: 25.7).
 
 ### 25.4 Lo que ve la página: `sitio.contenidoPublico()`
@@ -2804,6 +2807,42 @@ Integración: `tests/integracion/sitio-fotos.test.ts`, más las listas de
 `privilegios.test.ts` y `humo.test.ts`. Punta a punta: la última prueba de
 `tests/e2e/sitio-publico.spec.ts`. Supabase: `npm run supabase:probar`
 (simulador D: solo lo nuevo sobre una base con todo lo anterior).
+
+### 25.8 Patrimonio de cada cementerio (23/12/2026; migración `*_sitio_patrimonio`)
+
+Fichas de monumentos, personalidades y galería, pedidas por la Dirección para
+el Cementerio del Oeste y disponibles para los tres. Diseño en
+[diseno.md](diseno.md), "La página de un cementerio".
+
+**Modelo:** `sitio_patrimonio`: `cementerio_id`, `categoria` (`monumento`,
+`personalidad` o `galeria`), `nombre` (120), `detalle` (160: autor y año, o a
+qué se dedicó), `texto` (6000), `ubicacion` (160), `foto_id`, `activo` y
+`orden`. Texto plano. CHECKs iguales a `LARGOS`, y una ficha de galería activa
+exige foto. `auditar_cambio` y `sitio_foto_activa` ALWAYS, RLS, y la app sin
+DELETE: una ficha se desactiva, y su número no se reusa.
+
+**Administración:** `guardarPatrimonio(usuario, { id?, cementerioId, categoria,
+nombre, detalle, texto, ubicacion, fotoId, activo, orden }, motivo?)`, con
+`editar_sitio_publico` y las reglas de 25.3. `contenidoAdmin()` suma
+`patrimonio`. La foto se sube antes en la pestaña Fotos; darla de baja deja la
+ficha sin foto y, si es de galería, la desactiva.
+
+**Lo que ve la página:** `contenidoPublico()` suma a cada cementerio `codigo` y
+`tienePatrimonio`; `patrimonioPublico(cementerioId)` da las fichas activas.
+
+| Ruta | Qué muestra |
+|---|---|
+| `/cementerios/<slug>` | Los datos del cementerio y, con `?seccion=arquitectura`, `personalidades` o `galeria`, sus fichas. Un cementerio que no existe o no es visible, 404 |
+| `/cementerios/<slug>/<id>-<nombre>` | Una ficha. Manda el `id`; la inactiva o de otro cementerio, 404 |
+
+**Fuera de alcance por ahora:** audioguías, textos en inglés y aviso por
+cercanía. La dirección fija de cada ficha es la que llevaría un QR. Migue no
+usa las fichas.
+
+**Pruebas:** lo nuevo de `validacion.test.ts`, `sitio-publico.test.ts` y
+`proxy.test.ts`; integración, `sitio-fotos.test.ts`, `privilegios.test.ts` y
+`humo.test.ts`; punta a punta, `tests/e2e/sitio-publico.spec.ts`; Supabase,
+`npm run supabase:probar` (simulador D).
 
 ## 26. Migue, el asistente con IA (02/11/2026)
 

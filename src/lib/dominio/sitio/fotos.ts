@@ -37,7 +37,7 @@ export interface ResultadoFoto {
 }
 
 export interface UsoFoto {
-  tipo: "cementerio" | "recorrido";
+  tipo: "cementerio" | "recorrido" | "patrimonio";
   id: number;
   nombre: string;
 }
@@ -210,24 +210,28 @@ export async function guardarFotoSitio(deps: DependenciasSitio, usuario: Usuario
   });
 }
 
-/** Dónde se usa una foto (cementerios y recorridos, activos o no). */
-async function usosDe(tx: Pick<DependenciasSitio["leer"], "sitioCementerio" | "sitioRecorrido">, id: string): Promise<UsoFoto[]> {
+/** Dónde se usa una foto (cementerios, recorridos y fichas de patrimonio, activos o no). */
+async function usosDe(tx: Pick<DependenciasSitio["leer"], "sitioCementerio" | "sitioRecorrido" | "sitioPatrimonio">, id: string): Promise<UsoFoto[]> {
   const cementerios = await tx.sitioCementerio.findMany({ where: { fotoId: id }, select: { cementerioId: true, cementerio: { select: { nombre: true } } }, orderBy: { cementerioId: "asc" } });
   const recorridos = await tx.sitioRecorrido.findMany({ where: { fotoId: id }, select: { id: true, nombre: true }, orderBy: { id: "asc" } });
+  const patrimonio = await tx.sitioPatrimonio.findMany({ where: { fotoId: id }, select: { id: true, nombre: true }, orderBy: { id: "asc" } });
   return [
     ...cementerios.map((c) => ({ tipo: "cementerio" as const, id: c.cementerioId, nombre: c.cementerio.nombre })),
     ...recorridos.map((r) => ({ tipo: "recorrido" as const, id: r.id, nombre: r.nombre })),
+    ...patrimonio.map((p) => ({ tipo: "patrimonio" as const, id: p.id, nombre: p.nombre })),
   ];
 }
 
 export function textoUsos(usos: readonly UsoFoto[]): string {
-  return usos.map((u) => (u.tipo === "cementerio" ? u.nombre : `el recorrido «${u.nombre}»`)).join(", ");
+  return usos.map((u) => (u.tipo === "cementerio" ? u.nombre : u.tipo === "recorrido" ? `el recorrido «${u.nombre}»` : `la ficha «${u.nombre}»`)).join(", ");
 }
 
 /**
  * Da de baja una foto (no se borra: deja de servirse y de ofrecerse). Si un
  * cementerio o un recorrido la usa, hace falta `confirmarUso`: en la misma
  * transacción quedan sin foto (cada cambio, en la auditoría) y después la baja.
+ * Lo mismo una ficha de patrimonio; una imagen de la galería, que sin foto no
+ * es nada, además deja de mostrarse.
  * Las dos versiones quedan en el almacén (la fila las nombra); la ruta
  * pública responde 404.
  *
@@ -248,6 +252,8 @@ export async function bajaFotoSitio(deps: DependenciasSitio, usuario: UsuarioPer
     if (usos.length > 0) {
       await tx.sitioCementerio.updateMany({ where: { fotoId: id }, data: { fotoId: null } });
       await tx.sitioRecorrido.updateMany({ where: { fotoId: id }, data: { fotoId: null } });
+      await tx.sitioPatrimonio.updateMany({ where: { fotoId: id, categoria: "galeria" }, data: { fotoId: null, activo: false } });
+      await tx.sitioPatrimonio.updateMany({ where: { fotoId: id }, data: { fotoId: null } });
     }
     await tx.sitioFoto.update({ where: { id }, data: { activa: false } });
     return { id, repetido: false, sinFoto: usos };
@@ -264,6 +270,7 @@ export async function fotosSitioAdmin(deps: DependenciasSitio): Promise<{ fotos:
       subidor: { select: { nombre: true, apellido: true } },
       cementerios: { select: { cementerioId: true, cementerio: { select: { nombre: true } } }, orderBy: { cementerioId: "asc" } },
       recorridos: { select: { id: true, nombre: true }, orderBy: { id: "asc" } },
+      patrimonio: { select: { id: true, nombre: true }, orderBy: { id: "asc" } },
     },
   });
   const dadasDeBaja = await l.sitioFoto.count({ where: { activa: false } });
@@ -281,6 +288,7 @@ export async function fotosSitioAdmin(deps: DependenciasSitio): Promise<{ fotos:
       usos: [
         ...f.cementerios.map((c) => ({ tipo: "cementerio" as const, id: c.cementerioId, nombre: c.cementerio.nombre })),
         ...f.recorridos.map((r) => ({ tipo: "recorrido" as const, id: r.id, nombre: r.nombre })),
+        ...f.patrimonio.map((p) => ({ tipo: "patrimonio" as const, id: p.id, nombre: p.nombre })),
       ],
     })),
     dadasDeBaja,

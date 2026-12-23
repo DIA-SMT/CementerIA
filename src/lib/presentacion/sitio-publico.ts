@@ -150,6 +150,52 @@ export const CONSULTA_SEPULTURAS = {
     "Hay un límite de consultas seguidas: si aparece «Servidor ocupado», esperá la cuenta regresiva.",
 } as const;
 
+/**
+ * La página de un cementerio (23/12/2026, /cementerios/<cementerio>): sus
+ * datos y su patrimonio, en secciones (`?seccion=`). Las tres últimas son las
+ * categorías de las fichas y salen solo si hay alguna.
+ */
+export const SECCIONES_CEMENTERIO = [
+  { id: "cementerio", etiqueta: "El cementerio", categoria: null },
+  { id: "arquitectura", etiqueta: "Patrimonio arquitectónico", categoria: "monumento" },
+  { id: "personalidades", etiqueta: "Personalidades", categoria: "personalidad" },
+  { id: "galeria", etiqueta: "Galería", categoria: "galeria" },
+] as const;
+export type SeccionCementerio = (typeof SECCIONES_CEMENTERIO)[number];
+
+/** "JARDIN_NORTE" → "jardin-norte": el cementerio en la dirección de su página. */
+export function slugCementerio(codigo: string): string {
+  return codigo.toLowerCase().replaceAll("_", "-");
+}
+
+export function rutaCementerio(codigo: string, seccion?: SeccionCementerio["id"]): string {
+  const ruta = `/cementerios/${slugCementerio(codigo)}`;
+  return seccion && seccion !== "cementerio" ? `${ruta}?seccion=${seccion}` : ruta;
+}
+
+/**
+ * La dirección de una ficha: `/cementerios/oeste/12-lola-mora`. Manda el
+ * número; el nombre es para que se lea. Así un QR ya impreso sigue andando
+ * aunque se corrija el nombre.
+ */
+export function rutaFicha(codigo: string, ficha: { id: number; nombre: string }): string {
+  const nombre = ficha.nombre
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60)
+    .replace(/-+$/, "");
+  return `${rutaCementerio(codigo)}/${ficha.id}${nombre ? `-${nombre}` : ""}`;
+}
+
+/** El número de una ficha en su dirección ("12-lola-mora" o "12"), o `null`. */
+export function idDeFicha(segmento: string): number | null {
+  const m = /^([1-9]\d{0,8})(?:-|$)/.exec(segmento);
+  return m ? Number(m[1]) : null;
+}
+
 /** El nombre del sitio: el final del `<title>` de cada página interna (lo agrega el layout de `(publico)`). */
 export const TITULO_SITIO = "Cementerios de San Miguel de Tucumán";
 

@@ -280,3 +280,70 @@ describe("las reglas de la base, por fuera de la app", () => {
     });
   });
 });
+
+// 23/12/2026 (*_sitio_patrimonio; docs/api-dominio.md, sección 25.8). Acá y no
+// en sitio-publico.test.ts porque la galería necesita fotos de verdad.
+describe("el patrimonio de un cementerio", () => {
+  const base = { nombre: "Mausoleo de prueba (it)", categoria: "monumento", activo: true, orden: 1 };
+
+  it("alta, sin cambios y modificación, auditadas; un operador no puede; la página ve solo lo activo de ese cementerio, en orden", async () => {
+    await conSitio(async ({ sitio, tx }) => {
+      const [oeste, norte] = [await idCementerio(tx, "OESTE"), await idCementerio(tx, "NORTE")];
+      const datos = { ...base, cementerioId: norte, texto: "Uno.\n\nDos." };
+      const alta = await sitio.guardarPatrimonio(direccion, datos, "Primera ficha");
+      expect(alta).toMatchObject({ creado: true, repetido: false });
+      expect(await sitio.guardarPatrimonio(direccion, { ...datos, id: alta.id })).toMatchObject({ repetido: true });
+      await sitio.guardarPatrimonio(adminSistema, { ...datos, id: alta.id, detalle: "1900" }, "Se agrega el año");
+      expect((await cambios(tx, "sitio_patrimonio", alta.id)).map((a) => [a.operacion, a.usuarioId, a.motivo])).toEqual([
+        ["I", direccion.id, "Primera ficha"],
+        ["U", adminSistema.id, "Se agrega el año"],
+      ]);
+      await sitio.guardarPatrimonio(direccion, { ...base, cementerioId: norte, nombre: "Va antes (it)", categoria: "personalidad", orden: 0 });
+      await sitio.guardarPatrimonio(direccion, { ...base, cementerioId: norte, nombre: "No se muestra (it)", activo: false });
+
+      expect((await sitio.patrimonioPublico(norte)).map((f) => [f.nombre, f.detalle, f.foto])).toEqual([
+        ["Va antes (it)", null, null],
+        ["Mausoleo de prueba (it)", "1900", null],
+      ]);
+      expect((await sitio.patrimonioPublico(oeste)).some((f) => f.id === alta.id)).toBe(false);
+      const publico = (await contenidoSitioPublico(tx)).cementerios;
+      expect(publico.find((c) => c.id === norte)?.tienePatrimonio).toBe(true);
+      expect(publico.find((c) => c.codigo === "JARDIN_NORTE")?.tienePatrimonio).toBe(false);
+
+      await expect(sitio.guardarPatrimonio(mesa, datos)).rejects.toBeInstanceOf(PermisoDenegado);
+      await expect(sitio.guardarPatrimonio(direccion, { ...datos, id: 999_999 })).rejects.toMatchObject({ codigo: "no_encontrado" });
+      await expect(sitio.guardarPatrimonio(direccion, { ...datos, cementerioId: 30_000 })).rejects.toMatchObject({ errores: [{ ruta: "cementerioId" }] });
+    });
+  });
+
+  it("dar de baja una foto en uso deja la ficha sin foto y saca la imagen de la galería", async () => {
+    await conSitio(async ({ sitio, tx }) => {
+      const norte = await idCementerio(tx, "NORTE");
+      const foto = await sitio.subirFoto(direccion, await fotoDePrueba(77), { alt: "Mausoleo de prueba" });
+      const ficha = await sitio.guardarPatrimonio(direccion, { ...base, cementerioId: norte, fotoId: foto.id });
+      const imagen = await sitio.guardarPatrimonio(direccion, { ...base, nombre: "Imagen (it)", categoria: "galeria", cementerioId: norte, fotoId: foto.id });
+      expect((await sitio.patrimonioPublico(norte)).map((f) => f.foto?.src)).toEqual([foto.src, foto.src]);
+
+      await expect(sitio.bajaFoto(direccion, { id: foto.id })).rejects.toMatchObject({ codigo: "en_uso", message: expect.stringContaining("la ficha «Imagen (it)»") });
+      expect((await sitio.bajaFoto(direccion, { id: foto.id, confirmarUso: true })).sinFoto).toHaveLength(2);
+      expect(await tx.sitioPatrimonio.findUniqueOrThrow({ where: { id: ficha.id } })).toMatchObject({ fotoId: null, activo: true });
+      expect(await tx.sitioPatrimonio.findUniqueOrThrow({ where: { id: imagen.id } })).toMatchObject({ fotoId: null, activo: false });
+      await expect(sitio.guardarPatrimonio(direccion, { ...base, id: ficha.id, cementerioId: norte, fotoId: foto.id })).rejects.toMatchObject({ errores: [{ ruta: "foto" }] });
+    });
+  });
+
+  it("las reglas de la base, por fuera de la app", async () => {
+    await enTransaccion("app", async (c) => {
+      await fijarActor(c, SISTEMA, "Prueba de patrimonio");
+      const alta = (columnas: string, valores: string) =>
+        intentar(c, `INSERT INTO public.sitio_patrimonio (cementerio_id, nombre, categoria${columnas}) SELECT id, 'Prueba', ${valores} FROM public.cementerios WHERE codigo = 'OESTE' RETURNING id`);
+      expect((await alta("", "'monumento'")).ok).toBe(true);
+      expect((await alta("", "'otra'")).ok).toBe(false);
+      expect((await alta("", "'galeria'")).ok).toBe(false);
+      expect((await alta(", activo", "'galeria', false")).ok).toBe(true);
+      expect((await alta(", texto", "'monumento', repeat('x', 6001)")).ok).toBe(false);
+      expect((await alta(", foto_id", "'monumento', gen_random_uuid()")).ok).toBe(false);
+      expect(await intentar(c, "DELETE FROM public.sitio_patrimonio")).toMatchObject({ ok: false, codigo: "42501" });
+    });
+  });
+});

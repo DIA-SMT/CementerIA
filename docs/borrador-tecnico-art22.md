@@ -209,6 +209,10 @@ Es una vía de acceso nueva, desde internet y sin usuario: la página `/consulta
 
 La Dirección de Cementerios carga desde la herramienta lo que muestra la página pública: domicilio, horarios de visita y descripción de cada cementerio, recorridos históricos con sus fechas, novedades, preguntas frecuentes y el contacto de Mesa de Entradas. **No son datos personales**: es información institucional. Lo único que podría acercarse es un teléfono o un correo de contacto, que tienen que ser **institucionales** (el de Mesa de Entradas), nunca los de un empleado; la pantalla lo recuerda. Cada cambio queda en el registro de cambios de configuración, con quién lo hizo y cuándo. Lo pueden cargar solo la Dirección y el administrador.
 
+**Patrimonio y personalidades de cada cementerio** (agregado el 23/12/2026)
+
+La Dirección también puede publicar fichas de monumentos y mausoleos, una galería de fotos y **biografías breves de personalidades** sepultadas en cada cementerio. Las biografías son de **personas fallecidas de interés histórico**: las escribe la Dirección, no salen de los expedientes ni de ningún registro de la herramienta, y **no deben incluir datos de familiares vivos**. Son públicas, igual que las fotos. Una ficha se puede dejar de mostrar en cualquier momento; no se borra, y cada cambio queda registrado con quién lo hizo y cuándo.
+
 **Fotos de la página pública** (agregado el 30/10/2026)
 
 Desde el 30/10/2026 la Dirección también puede subir fotos propias para los cementerios y los recorridos de la página pública. Esas fotos **son públicas**: cualquier persona las ve sin ingresar, y pueden quedar guardadas en su navegador o copiarse. Por eso **no deben contener datos personales**: ni personas que se puedan reconocer ni nombres legibles en lápidas, placas o nichos, salvo que haya autorización. La pantalla de carga lo recuerda ("No subas fotos donde se reconozcan personas ni nombres en lápidas sin autorización") y la responsabilidad de elegir la foto es de quien la sube.

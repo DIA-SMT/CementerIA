@@ -11,6 +11,7 @@ import { FOTOS_SITIO } from "@/lib/dominio/sitio";
 import { sitio } from "@/lib/dominio/sitio/servidor";
 import { PAGINAS_PUBLICAS, RUTA_VISTA_PUBLICA, type RutaInterna } from "@/lib/presentacion/sitio-publico";
 import { PestanaFotos } from "./fotos";
+import { PestanaPatrimonio } from "./patrimonio";
 import { PestanaCementerios, PestanaContacto, PestanaNovedades, PestanaPreguntas, PestanaRecorridos, type OpcionesFoto } from "./pestanas";
 
 export const metadata: Metadata = { title: "Sitio público" };
@@ -18,6 +19,8 @@ export const metadata: Metadata = { title: "Sitio público" };
 /** Cada pestaña, con la página pública donde se ve lo que carga (las novedades, en el inicio: "Ver la página pública"). */
 const PESTANAS: ReadonlyArray<{ id: string; etiqueta: string; pagina: RutaInterna | null }> = [
   { id: "cementerios", etiqueta: "Cementerios", pagina: "/cementerios" },
+  // 23/12/2026: monumentos, personalidades y galería de cada cementerio.
+  { id: "patrimonio", etiqueta: "Patrimonio", pagina: "/cementerios" },
   { id: "recorridos", etiqueta: "Recorridos", pagina: "/recorridos" },
   { id: "novedades", etiqueta: "Novedades", pagina: null },
   { id: "contacto", etiqueta: "Contacto", pagina: "/contacto" },
@@ -38,7 +41,8 @@ function leerPestana(v: string | string[] | undefined): Pestana {
  * (domicilio, mapa, descripción, horarios de visita, foto y si se muestra),
  * Recorridos (con sus fechas), Novedades, Contacto (Mesa de Entradas) y
  * Preguntas frecuentes, y desde el 30/10/2026 Fotos (subir las propias: ./fotos.tsx,
- * docs/api-dominio.md, sección 25.7). La pestaña vive en la URL. Para la Dirección y el
+ * docs/api-dominio.md, sección 25.7) y desde el 23/12/2026 Patrimonio (las
+ * fichas de cada cementerio: ./patrimonio.tsx, sección 25.8). La pestaña vive en la URL. Para la Dirección y el
  * admin (permiso `editar_sitio_publico`); cada cambio queda en
  * auditoria.cambios. "Ver la página pública" abre `/?vista=publica`, el inicio
  * igual que sin sesión, y cada pestaña ofrece además la página donde se ve lo
@@ -53,7 +57,7 @@ export default async function PaginaSitioPublico(props: PageProps<"/admin/sitio-
     subidas: contenido.fotos.map((f) => ({ id: f.id, alt: f.alt, src: f.src })),
     kit: FOTOS_SITIO.map((f) => ({ clave: f.clave, etiqueta: f.etiqueta, src: f.chica })),
   };
-  const cementerios = contenido.cementerios.map((c) => ({ id: c.cementerioId, nombre: c.nombre }));
+  const cementerios = contenido.cementerios.map((c) => ({ id: c.cementerioId, codigo: c.codigo, nombre: c.nombre }));
 
   return (
     <section aria-labelledby="titulo-sitio" className="space-y-4">
@@ -64,7 +68,7 @@ export default async function PaginaSitioPublico(props: PageProps<"/admin/sitio-
             Sitio público
           </h1>
           <p className="mt-1 max-w-3xl text-sm text-texto-secundario">
-            Lo que ve cualquier persona en la página de los cementerios: datos y horarios de cada cementerio, recorridos, novedades, contacto,
+            Lo que ve cualquier persona en la página de los cementerios: datos, horarios y patrimonio de cada cementerio, recorridos, novedades, contacto,
             preguntas frecuentes y las fotos. Se muestra como texto, tal cual se escribe. Lo que queda vacío no aparece. Cada cambio queda en la auditoría.
           </p>
         </div>
@@ -95,6 +99,7 @@ export default async function PaginaSitioPublico(props: PageProps<"/admin/sitio-
 
       <div data-recorrido="sitio-contenido">
         {pestana === "cementerios" ? <PestanaCementerios filas={contenido.cementerios} fotos={fotos} /> : null}
+        {pestana === "patrimonio" ? <PestanaPatrimonio filas={contenido.patrimonio} cementerios={cementerios} fotos={fotos.subidas} /> : null}
         {pestana === "recorridos" ? <PestanaRecorridos filas={contenido.recorridos} cementerios={cementerios} fotos={fotos} /> : null}
         {pestana === "novedades" ? <PestanaNovedades filas={contenido.novedades} /> : null}
         {pestana === "contacto" ? <PestanaContacto contacto={contenido.contacto} /> : null}

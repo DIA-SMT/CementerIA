@@ -422,6 +422,9 @@ const MIGRACION_FOTOS = "sitio_fotos";
 /** Lo del 02/11/2026 (Migue): sobre la base que ya tiene todo lo anterior, fotos incluidas. */
 const MIGRACION_MIGUE = "migue";
 const CONTROL_MIGUE = "Migue: registro y topes con RLS, protegidos y con privilegios mínimos";
+/** Lo del 23/12/2026 (patrimonio de los cementerios): necesita las fotos, va después de todo. */
+const MIGRACION_PATRIMONIO = "sitio_patrimonio";
+const CONTROL_PATRIMONIO = "sitio público: patrimonio con RLS, auditoría y sin DELETE";
 
 /**
  * La base EN USO: el paquete que ya se aplicó en Supabase (roles, extensiones,
@@ -440,11 +443,13 @@ async function probarMigracionNueva(sim, versionados, volcado) {
   if (!fotos) throw new Error(`Falta la migración ${MIGRACION_FOTOS}`);
   const migue = migraciones.find((n) => n.endsWith(`_${MIGRACION_MIGUE}.sql`));
   if (!migue) throw new Error(`Falta la migración ${MIGRACION_MIGUE}`);
+  const patrimonio = migraciones.find((n) => n.endsWith(`_${MIGRACION_PATRIMONIO}.sql`));
+  if (!patrimonio) throw new Error(`Falta la migración ${MIGRACION_PATRIMONIO}`);
   // La semilla de entonces: sin la tabla de preguntas (no existía).
   const semillaAnterior = archivoSemilla({ ...volcado, tablas: volcado.tablas.filter((t) => t.tabla !== "sitio_preguntas") }, "semilla anterior (prueba)");
   const anteriores = [
     ...["00_roles.sql", "01_extensiones.sql", "02_prisma_migrations.sql"].map((n) => ({ n, sql: versionados.get(n) })),
-    ...migraciones.filter((n) => !nuevas.includes(n) && n !== fotos && n !== migue).map((n) => ({ n, sql: versionados.get(n) })),
+    ...migraciones.filter((n) => !nuevas.includes(n) && n !== fotos && n !== migue && n !== patrimonio).map((n) => ({ n, sql: versionados.get(n) })),
     { n: "30_semilla_produccion.sql (anterior)", sql: semillaAnterior },
     ...["31_inhumacion.sql", "40_cierre_api.sql", "45_storage.sql"].map((n) => ({ n, sql: versionados.get(n) })),
   ];
@@ -454,7 +459,7 @@ async function probarMigracionNueva(sim, versionados, volcado) {
     for (const a of anteriores) await admin.query(a.sql);
     // El 45 de entonces creaba solo el bucket de adjuntos.
     await conSuper(sim, (c) => c.query("DELETE FROM storage.buckets WHERE id = 'sitio-publico'"));
-    ok(true, `D: la base con el paquete anterior (${anteriores.length} archivos, sin ${[...nuevas, fotos, migue].join(" ni ")} y sin el bucket sitio-publico)`);
+    ok(true, `D: la base con el paquete anterior (${anteriores.length} archivos, sin ${[...nuevas, fotos, migue, patrimonio].join(" ni ")} y sin el bucket sitio-publico)`);
 
     // Expedientes como los dejaría la app (firmados por SISTEMA), en una base que todavía no tiene la columna.
     await conSuper(sim, async (c) => {
@@ -539,7 +544,7 @@ async function probarMigracionNueva(sim, versionados, volcado) {
       if (n === "99_verificar.sql") {
         const filas = (Array.isArray(r) ? r.at(-1) : r).rows;
         // Las fotos (26) y su bucket (27) son del paso siguiente (30/10/2026): todavía en falso.
-        const DESPUES = ["sitio público: fotos con RLS, auditoría y sin DELETE", "Storage: bucket sitio-publico privado", CONTROL_MIGUE];
+        const DESPUES = ["sitio público: fotos con RLS, auditoría y sin DELETE", "Storage: bucket sitio-publico privado", CONTROL_MIGUE, CONTROL_PATRIMONIO];
         const mal = filas.filter((f) => f.ok === false && !DESPUES.includes(f.control));
         const control = (nombre) => filas.find((f) => f.control === nombre)?.ok;
         ok(
@@ -614,7 +619,7 @@ async function probarMigracionNueva(sim, versionados, volcado) {
       if (n === "99_verificar.sql") {
         const filas = (Array.isArray(r) ? r.at(-1) : r).rows;
         // Migue (28) es del paso siguiente (02/11/2026): todavía en falso.
-        const mal = filas.filter((f) => f.ok === false && f.control !== CONTROL_MIGUE);
+        const mal = filas.filter((f) => f.ok === false && f.control !== CONTROL_MIGUE && f.control !== CONTROL_PATRIMONIO);
         const control = (nombre) => filas.find((f) => f.control === nombre)?.ok;
         ok(
           mal.length === 0 &&
@@ -679,10 +684,11 @@ async function probarMigracionNueva(sim, versionados, volcado) {
       const r = await admin.query(versionados.get(n));
       if (n === "99_verificar.sql") {
         const filas = (Array.isArray(r) ? r.at(-1) : r).rows;
-        const mal = filas.filter((f) => f.ok === false);
+        // El patrimonio (29) es del paso siguiente (23/12/2026): todavía en falso.
+        const mal = filas.filter((f) => f.ok === false && f.control !== CONTROL_PATRIMONIO);
         ok(
           mal.length === 0 && filas.find((f) => f.control === CONTROL_MIGUE)?.ok === true,
-          "D: 99_verificar.sql después de lo del 02/11: nada en falso, con Migue (28) en verde",
+          "D: 99_verificar.sql después de lo del 02/11: nada en falso (salvo el patrimonio, del paso siguiente), con Migue (28) en verde",
           mal.map((f) => f.control).join(", "),
         );
       }
@@ -737,6 +743,28 @@ async function probarMigracionNueva(sim, versionados, volcado) {
       ok(false, `D: ${migue} repetida se niega`);
     } catch (e) {
       ok(/ya está aplicada/.test(e.message), `D: ${migue} repetida se niega`, e.message.slice(0, 100));
+    }
+
+    // 5. El patrimonio de los cementerios (23/12/2026), sobre la base que ya tiene TODO lo anterior.
+    await admin.query(versionados.get(patrimonio));
+    ok(true, `D: ${patrimonio} se aplica sobre la base que ya tiene todo lo anterior`);
+    for (const n of ["40_cierre_api.sql", "99_verificar.sql"]) {
+      const r = await admin.query(versionados.get(n));
+      if (n === "99_verificar.sql") {
+        const filas = (Array.isArray(r) ? r.at(-1) : r).rows;
+        const mal = filas.filter((f) => f.ok === false);
+        ok(
+          mal.length === 0 && filas.find((f) => f.control === CONTROL_PATRIMONIO)?.ok === true,
+          "D: 99_verificar.sql después de lo del 23/12: nada en falso, con el patrimonio (29) en verde",
+          mal.map((f) => f.control).join(", "),
+        );
+      }
+    }
+    try {
+      await admin.query(versionados.get(patrimonio));
+      ok(false, `D: ${patrimonio} repetida se niega`);
+    } catch (e) {
+      ok(/ya está aplicada/.test(e.message), `D: ${patrimonio} repetida se niega`, e.message.slice(0, 100));
     }
   } finally {
     await admin.end();

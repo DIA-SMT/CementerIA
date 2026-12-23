@@ -819,14 +819,14 @@ const ADMIN_AUDITORIA: Recorrido = {
 const ADMIN_SITIO_PUBLICO: Recorrido = {
   id: "admin-sitio-publico",
   nombre: "Sitio público",
-  // 2 (30/10/2026): la pestaña Fotos.
-  version: 2,
+  // 2 (30/10/2026): la pestaña Fotos. 3 (23/12/2026): la pestaña Patrimonio.
+  version: 3,
   pasos: [
     {
       id: "pestanas",
       ancla: "sitio-pestanas",
       titulo: "Lo que ve cualquier persona",
-      texto: "Cementerios con sus horarios, recorridos con sus fechas, novedades, el contacto de Mesa de Entradas, las preguntas frecuentes y las fotos propias.",
+      texto: "Cementerios con sus horarios y su patrimonio, recorridos con sus fechas, novedades, el contacto de Mesa de Entradas, las preguntas frecuentes y las fotos propias.",
     },
     {
       id: "contenido",

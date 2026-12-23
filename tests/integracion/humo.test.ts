@@ -37,6 +37,8 @@ const TABLAS_ESPERADAS = [
   // 30/10/2026 (*_sitio_fotos): las fotos propias del sitio.
   "public.sitio_fotos",
   "public.sitio_novedades",
+  // 23/12/2026 (*_sitio_patrimonio): las fichas de cada cementerio.
+  "public.sitio_patrimonio",
   "public.sitio_preguntas",
   "public.sitio_recorrido_fechas",
   "public.sitio_recorridos",
@@ -46,7 +48,7 @@ const TABLAS_ESPERADAS = [
 ];
 
 describe("humo: la base efímera quedó como en producción", () => {
-  it("aplicó todas las migraciones, tiene las 28 tablas y todas son de cementeria_owner", async () => {
+  it("aplicó todas las migraciones, tiene las 29 tablas y todas son de cementeria_owner", async () => {
     const carpetas = (await readdir(path.join(process.cwd(), "prisma", "migrations"), { withFileTypes: true }))
       .filter((d) => d.isDirectory())
       .map((d) => d.name)

@@ -436,5 +436,26 @@ SELECT control, ok, detalle FROM (
               ELSE format('hay %s de las 2 tablas de Migue (¿falta aplicar la migración *_migue?)', count(*)) END
     FROM tablas t
    WHERE (t.nspname = 'auditoria' AND t.relname = 'consultas_migue') OR (t.nspname = 'public' AND t.relname = 'consumo_migue')
+
+  UNION ALL
+  -- Patrimonio de los cementerios (23/12/2026, migración *_sitio_patrimonio):
+  -- RLS con la política de la app, auditar_cambio y sitio_foto_activa ALWAYS, y
+  -- la app lee, inserta y modifica pero nunca borra (una ficha se desactiva).
+  SELECT 29, 'sitio público: patrimonio con RLS, auditoría y sin DELETE',
+         count(*) = 1
+           AND bool_and(t.relrowsecurity AND NOT t.relforcerowsecurity
+                        AND EXISTS (SELECT 1 FROM pg_policies p
+                                     WHERE p.schemaname = 'public' AND p.tablename = t.relname
+                                       AND p.policyname = 'cementeria_app' AND p.roles = '{cementeria_app}'))
+           AND bool_and((SELECT count(*) FROM pg_trigger g WHERE g.tgrelid = t.oid AND g.tgenabled = 'A'
+                          AND g.tgname IN ('auditar_cambio', 'sitio_foto_activa')) = 2)
+           AND bool_and(has_table_privilege('cementeria_app', t.oid, 'SELECT') AND has_table_privilege('cementeria_app', t.oid, 'INSERT')
+                        AND has_table_privilege('cementeria_app', t.oid, 'UPDATE')
+                        AND NOT has_table_privilege('cementeria_app', t.oid, 'DELETE') AND NOT has_table_privilege('cementeria_app', t.oid, 'TRUNCATE')),
+         CASE WHEN count(*) = 1
+              THEN 'sitio_patrimonio: RLS con la política de la app, auditar_cambio y sitio_foto_activa ALWAYS; la app lee, inserta y modifica, sin DELETE'
+              ELSE 'no está la tabla sitio_patrimonio (¿falta aplicar la migración *_sitio_patrimonio?)' END
+    FROM tablas t
+   WHERE t.nspname = 'public' AND t.relname = 'sitio_patrimonio'
 ) controles
 ORDER BY orden;

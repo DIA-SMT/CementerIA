@@ -103,6 +103,9 @@ describe("matcher del proxy", () => {
     "/consulta",
     "/consulta/",
     "/consulta/CEM-2026-00012",
+    // 23/12/2026: la página de un cementerio y la de una ficha.
+    "/cementerios/oeste?seccion=galeria",
+    "/cementerios/oeste/12-lola-mora",
     // 30/10/2026: las fotos del sitio (públicas) y su subida (se autentica sola; hasta 15 MB).
     "/sitio/fotos/3f2a1b4c-0000-4000-8000-000000000001/0123456789abcdef-960.webp",
     "/sitio/fotos/no-existe",

@@ -31,6 +31,8 @@ export const ETIQUETA_TABLA: Record<string, string> = {
   sitio_preguntas: "Sitio: pregunta frecuente",
   // 30/10/2026 (*_sitio_fotos).
   sitio_fotos: "Sitio: foto",
+  // 23/12/2026 (*_sitio_patrimonio).
+  sitio_patrimonio: "Sitio: patrimonio",
   // 30/11/2026 (*_concesiones): el registro del simulador de la renovación.
   concesiones: "Concesión",
 };
@@ -100,6 +102,7 @@ const ETIQUETA_COLUMNA: Record<string, string> = {
   ruta: "Ruta en el almacén",
   alt: "Texto alternativo",
   credito: "Crédito",
+  detalle: "Detalle",
   ancho: "Ancho (px)",
   alto: "Alto (px)",
   bytes: "Bytes",
@@ -250,6 +253,7 @@ export function descripcionRegistro(tabla: string, registroId: string, antes: un
     case "sitio_cementerios":
       return `Cementerio #${registroId}`;
     case "sitio_recorridos":
+    case "sitio_patrimonio":
     case "sitio_preguntas":
     case "sitio_novedades": {
       const nombre = f.nombre ?? f.pregunta ?? f.titulo;

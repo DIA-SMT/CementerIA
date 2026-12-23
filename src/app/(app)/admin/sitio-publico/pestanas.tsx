@@ -60,17 +60,17 @@ function fotoDeValor(valor: string): { foto: string; fotoId: string } {
   return { foto: "", fotoId: "" };
 }
 
-function recortar(texto: string, max = 70): string {
+export function recortar(texto: string, max = 70): string {
   return texto.length > max ? `${texto.slice(0, max - 1)}…` : texto;
 }
 
 /** Envía una acción del sitio y avisa (cierra el diálogo) si salió bien. */
-function useGuardar(onHecho: (m: string) => void) {
+export function useGuardar(onHecho: (m: string) => void) {
   const accion = useAccion();
   return { ...accion, guardar: (entrada: EntradaSitioAdmin) => accion.enviar(() => accionSitio(entrada), (r) => onHecho(r.mensaje)) };
 }
 
-function Casilla({ ruta, etiqueta, marcado, poner, error, ayuda }: { ruta: string; etiqueta: string; marcado: boolean; poner: (v: boolean) => void; error: EstadoError | null; ayuda?: string }) {
+export function Casilla({ ruta, etiqueta, marcado, poner, error, ayuda }: { ruta: string; etiqueta: string; marcado: boolean; poner: (v: boolean) => void; error: EstadoError | null; ayuda?: string }) {
   const errores = erroresDe(error, ruta);
   return (
     <div>
@@ -89,7 +89,7 @@ function Casilla({ ruta, etiqueta, marcado, poner, error, ayuda }: { ruta: strin
 }
 
 /** Un campo de texto: una línea (`input`) o varias (`textarea`), con su largo máximo. */
-function Texto({
+export function Texto({
   ruta,
   etiqueta,
   valor,
@@ -129,7 +129,7 @@ function Texto({
   );
 }
 
-function CampoMotivo({ valor, poner }: { valor: string; poner: (v: string) => void }) {
+export function CampoMotivo({ valor, poner }: { valor: string; poner: (v: string) => void }) {
   return (
     <Campo ruta="motivo" etiqueta="Motivo (opcional)" ayuda="Queda en la auditoría junto con el cambio">
       <input {...atributosCampo("motivo", undefined, "campo-motivo-ayuda")} type="text" maxLength={300} value={valor} onChange={(e) => poner(e.target.value)} className={CLASE_CONTROL} />
@@ -201,7 +201,7 @@ function SelectorFoto({
   );
 }
 
-function PieDialogo({ pendiente, onCerrar, texto }: { pendiente: boolean; onCerrar: () => void; texto: string }) {
+export function PieDialogo({ pendiente, onCerrar, texto }: { pendiente: boolean; onCerrar: () => void; texto: string }) {
   return (
     <div className="flex flex-wrap justify-end gap-2 border-t border-borde pt-3">
       <button type="button" onClick={onCerrar} disabled={pendiente} className={CLASE_BOTON_SECUNDARIO}>
@@ -214,7 +214,7 @@ function PieDialogo({ pendiente, onCerrar, texto }: { pendiente: boolean; onCerr
   );
 }
 
-function Estado({ activo, si = "Se muestra", no = "No se muestra" }: { activo: boolean; si?: string; no?: string }) {
+export function Estado({ activo, si = "Se muestra", no = "No se muestra" }: { activo: boolean; si?: string; no?: string }) {
   return activo ? <span>{si}</span> : <span className="insignia bg-fondo text-texto-secundario ring-1 ring-inset ring-borde">{no}</span>;
 }
 

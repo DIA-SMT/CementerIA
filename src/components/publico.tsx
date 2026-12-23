@@ -216,9 +216,9 @@ export function CurvasInferiores({ className = "h-16 sm:h-24" }: { className?: s
 /**
  * "Inicio › Recorridos": la última, la página actual (sin enlace). Sobre la
  * banda con velo. En una subpágina ("Inicio › Trámites › Renovación online"),
- * la sección del medio es un enlace.
+ * lo del medio son enlaces (dos, en la ficha de un cementerio).
  */
-function MigasDePan({ etiqueta, seccion }: { etiqueta: string; seccion?: { ruta: RutaInterna; etiqueta: string } }) {
+function MigasDePan({ etiqueta, secciones = [] }: { etiqueta: string; secciones?: ReadonlyArray<{ ruta: string; etiqueta: string }> }) {
   return (
     <nav aria-label="Migas de pan">
       <ol className="flex flex-wrap items-center gap-x-1.5 text-sm text-institucional-texto">
@@ -227,14 +227,14 @@ function MigasDePan({ etiqueta, seccion }: { etiqueta: string; seccion?: { ruta:
             Inicio
           </Link>
         </li>
-        {seccion ? (
-          <li className="flex items-center gap-x-1.5">
+        {secciones.map((s) => (
+          <li key={s.ruta} className="flex items-center gap-x-1.5">
             <span aria-hidden="true">›</span>
-            <Link href={seccion.ruta} className={`rounded-sm font-medium text-white underline underline-offset-2 hover:decoration-2 ${FOCO_OSCURO}`}>
-              {seccion.etiqueta}
+            <Link href={s.ruta} className={`rounded-sm font-medium text-white underline underline-offset-2 hover:decoration-2 ${FOCO_OSCURO}`}>
+              {s.etiqueta}
             </Link>
           </li>
-        ) : null}
+        ))}
         <li className="flex items-center gap-x-1.5">
           <span aria-hidden="true">›</span>
           <span aria-current="page" className="font-semibold text-white">
@@ -258,13 +258,13 @@ function EncabezadoInterno({
   titulo,
   etiqueta,
   bajada,
-  seccion,
+  secciones,
 }: {
   ruta: RutaInterna;
   titulo: string;
   etiqueta: string;
   bajada: string;
-  seccion?: { ruta: RutaInterna; etiqueta: string };
+  secciones?: ReadonlyArray<{ ruta: string; etiqueta: string }>;
 }) {
   return (
     <div className="relative isolate overflow-hidden bg-institucional">
@@ -273,7 +273,7 @@ function EncabezadoInterno({
       {/* Abajo, lugar para las curvas: la bajada no queda debajo de ellas. */}
       <div className={`${CONTENEDOR_PUBLICO} pb-16 pt-10 sm:pb-24 sm:pt-14 lg:pb-28 lg:pt-16`}>
         <div className="max-w-3xl motion-safe:animate-aparecer">
-          <MigasDePan etiqueta={etiqueta} seccion={seccion} />
+          <MigasDePan etiqueta={etiqueta} secciones={secciones} />
           <h1 className="mt-4 text-balance text-[1.875rem] font-extrabold leading-tight tracking-[-0.02em] text-white sm:text-[2.5rem]">
             <span aria-hidden="true" className="hoja mr-3 align-middle" />
             {titulo}
@@ -331,6 +331,8 @@ function Invitaciones({ desde }: { desde: RutaInterna }) {
  * `subpagina`: una página dentro de la sección `ruta` (por ejemplo
  * /tramites/renovacion-online). La barra marca la sección, las migas la
  * enlazan y el `h1`, la etiqueta y la bajada son los de la subpágina.
+ * `superior`: la página del medio, si la subpágina está dentro de otra (la
+ * ficha de patrimonio de un cementerio, 23/12/2026).
  */
 export function PaginaInterna({
   ruta,
@@ -340,7 +342,7 @@ export function PaginaInterna({
 }: {
   ruta: RutaInterna;
   bajada?: string;
-  subpagina?: { etiqueta: string; titulo: string; bajada: string };
+  subpagina?: { etiqueta: string; titulo: string; bajada: string; superior?: { ruta: string; etiqueta: string } };
   children: React.ReactNode;
 }) {
   const pagina = PAGINAS_PUBLICAS[ruta];
@@ -354,7 +356,7 @@ export function PaginaInterna({
             titulo={subpagina.titulo}
             etiqueta={subpagina.etiqueta}
             bajada={subpagina.bajada}
-            seccion={{ ruta, etiqueta: pagina.etiqueta }}
+            secciones={[{ ruta, etiqueta: pagina.etiqueta }, ...(subpagina.superior ? [subpagina.superior] : [])]}
           />
         ) : (
           <EncabezadoInterno ruta={ruta} titulo={pagina.titulo} etiqueta={pagina.etiqueta} bajada={bajada ?? pagina.bajada} />
@@ -363,6 +365,15 @@ export function PaginaInterna({
         <Invitaciones desde={ruta} />
       </main>
     </>
+  );
+}
+
+/** La página de una sección cuando la base no respondió: no es un 404, lo que se pidió puede existir. */
+export function SinDatosAhora({ ruta }: { ruta: RutaInterna }) {
+  return (
+    <PaginaInterna ruta={ruta}>
+      <p className="text-pub-texto">No pudimos cargar esta información ahora. Probá de nuevo en unos minutos.</p>
+    </PaginaInterna>
   );
 }
 

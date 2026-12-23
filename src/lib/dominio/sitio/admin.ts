@@ -10,10 +10,12 @@ import {
   EntradaContacto,
   EntradaFechaRecorrido,
   EntradaNovedad,
+  EntradaPatrimonio,
   EntradaPregunta,
   EntradaRecorrido,
   leerEntradaSitio,
   novedadVigente,
+  type CategoriaPatrimonio,
 } from "./validacion";
 
 /**
@@ -42,6 +44,8 @@ export interface LectorSitio {
   sitioPregunta: SoloLectura<Transaccion["sitioPregunta"]>;
   /** Las fotos subidas (30/10/2026). */
   sitioFoto: SoloLectura<Transaccion["sitioFoto"]>;
+  /** Las fichas de patrimonio (23/12/2026). */
+  sitioPatrimonio: SoloLectura<Transaccion["sitioPatrimonio"]>;
 }
 
 export interface DependenciasSitio {
@@ -144,8 +148,25 @@ export interface FilaPregunta {
   activa: boolean;
 }
 
+/** Una ficha del patrimonio de un cementerio (23/12/2026). */
+export interface FilaPatrimonio {
+  id: number;
+  cementerioId: number;
+  cementerio: string;
+  categoria: CategoriaPatrimonio;
+  nombre: string;
+  detalle: string | null;
+  texto: string | null;
+  ubicacion: string | null;
+  fotoId: string | null;
+  activo: boolean;
+  orden: number;
+}
+
 export interface ContenidoSitioAdmin {
   cementerios: FilaCementerioSitio[];
+  /** Las fichas de patrimonio (23/12/2026), activas o no: por cementerio, categoría y orden. */
+  patrimonio: FilaPatrimonio[];
   recorridos: FilaRecorrido[];
   novedades: FilaNovedad[];
   contacto: ContactoSitio;
@@ -168,6 +189,10 @@ export async function contenidoSitioAdmin(deps: DependenciasSitio, usuario: Usua
   const ahora = deps.ahora?.() ?? new Date();
   const hoy = hoyEnTucuman(ahora);
   const cementerios = await l.cementerio.findMany({ orderBy: { id: "asc" }, include: { sitio: true } });
+  const patrimonio = await l.sitioPatrimonio.findMany({
+    orderBy: [{ cementerioId: "asc" }, { orden: "asc" }, { nombre: "asc" }, { id: "asc" }],
+    include: { cementerio: { select: { nombre: true } } },
+  });
   const recorridos = await l.sitioRecorrido.findMany({
     orderBy: [{ orden: "asc" }, { id: "asc" }],
     include: {
@@ -197,6 +222,19 @@ export async function contenidoSitioAdmin(deps: DependenciasSitio, usuario: Usua
       horarioEspecial: c.sitio?.horarioEspecial ?? null,
       foto: c.sitio?.foto ?? null,
       fotoId: c.sitio?.fotoId ?? null,
+    })),
+    patrimonio: patrimonio.map((p) => ({
+      id: p.id,
+      cementerioId: p.cementerioId,
+      cementerio: p.cementerio.nombre,
+      categoria: p.categoria as CategoriaPatrimonio,
+      nombre: p.nombre,
+      detalle: p.detalle,
+      texto: p.texto,
+      ubicacion: p.ubicacion,
+      fotoId: p.fotoId,
+      activo: p.activo,
+      orden: p.orden,
     })),
     recorridos: recorridos.map((r) => ({
       id: r.id,
@@ -300,6 +338,34 @@ export async function guardarRecorrido(deps: DependenciasSitio, usuario: Usuario
     await exigirFotoActiva(tx, datos.fotoId, actual.fotoId);
     if (sinCambios(actual, datos)) return { id, creado: false, repetido: true };
     await tx.sitioRecorrido.update({ where: { id }, data: datos });
+    return { id, creado: false, repetido: false };
+  });
+}
+
+/**
+ * Alta (sin `id`) o modificación de una ficha de patrimonio (23/12/2026): un
+ * monumento, una personalidad o una imagen de la galería. La baja es
+ * `activo = false`: su dirección (la de un QR) nunca pasa a ser de otra.
+ *
+ * @throws ErrorDominio `validacion`, `no_encontrado`
+ */
+export async function guardarPatrimonio(deps: DependenciasSitio, usuario: UsuarioPermisos, entrada: unknown, motivo: string | null = null): Promise<ResultadoSitio> {
+  exigirPermiso("editar_sitio_publico", null, usuario);
+  const { id, ...datos } = leerEntradaSitio(EntradaPatrimonio, entrada);
+  return deps.escribir(usuario.id, limpiarMotivo(motivo), async (tx) => {
+    if (!(await tx.cementerio.findUnique({ where: { id: datos.cementerioId } }))) {
+      throw errorValidacion([{ ruta: "cementerioId", mensaje: "Ese cementerio no existe" }]);
+    }
+    if (id == null) {
+      await exigirFotoActiva(tx, datos.fotoId, null);
+      const p = await tx.sitioPatrimonio.create({ data: datos, select: { id: true } });
+      return { id: p.id, creado: true, repetido: false };
+    }
+    const actual = await tx.sitioPatrimonio.findUnique({ where: { id } });
+    if (!actual) throw noExiste("esa ficha");
+    await exigirFotoActiva(tx, datos.fotoId, actual.fotoId);
+    if (sinCambios(actual, datos)) return { id, creado: false, repetido: true };
+    await tx.sitioPatrimonio.update({ where: { id }, data: datos });
     return { id, creado: false, repetido: false };
   });
 }

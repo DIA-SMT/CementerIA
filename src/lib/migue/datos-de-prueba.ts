@@ -13,7 +13,9 @@ export function sitioDePrueba(): ContenidoSitioPublico {
     cementerios: [
       {
         id: 1,
+        codigo: "OESTE",
         nombre: "Cementerio del Oeste",
+        tienePatrimonio: false,
         domicilio: "Calle Ficticia 100",
         mapaUrl: "https://mapas.ejemplo.test/oeste",
         descripcion: "El más antiguo de la ciudad.",
@@ -24,7 +26,7 @@ export function sitioDePrueba(): ContenidoSitioPublico {
         foto: { src: "/assets/x.webp", alt: "x", credito: "Crédito de Prueba", ancho: 1, alto: 1 } as never,
         ...trampa,
       } as ContenidoSitioPublico["cementerios"][number],
-      { id: 2, nombre: "Cementerio del Norte", domicilio: null, mapaUrl: null, descripcion: null, queTiene: null, horarioSemana: "9 a 17 h", horarioFinDeSemana: null, horarioEspecial: "2/11: de 7 a 20 h", foto: null },
+      { id: 2, codigo: "NORTE", nombre: "Cementerio del Norte", tienePatrimonio: false, domicilio: null, mapaUrl: null, descripcion: null, queTiene: null, horarioSemana: "9 a 17 h", horarioFinDeSemana: null, horarioEspecial: "2/11: de 7 a 20 h", foto: null },
     ],
     hayHorarios: true,
     recorridos: [

@@ -1,7 +1,7 @@
 import { fechaDesdeDb, fechaParaDb, hoyEnTucuman } from "@/lib/fechas";
 import type { ContactoSitio, LectorSitio } from "./admin";
 import { imagenDeFila, type ImagenSitio } from "./imagenes";
-import { fechasProximas, MAXIMO_FECHAS_PROXIMAS, novedadVigente } from "./validacion";
+import { fechasProximas, MAXIMO_FECHAS_PROXIMAS, novedadVigente, type CategoriaPatrimonio } from "./validacion";
 
 /**
  * Lo que muestran las páginas públicas (`/`, `/cementerios`, `/horarios`…)
@@ -22,7 +22,11 @@ import { fechasProximas, MAXIMO_FECHAS_PROXIMAS, novedadVigente } from "./valida
 
 export interface CementerioPublico {
   id: number;
+  /** El código del catálogo: de él sale la dirección de su página (`slugCementerio`). */
+  codigo: string;
   nombre: string;
+  /** Si tiene alguna ficha de patrimonio para mostrar (23/12/2026): su tarjeta abre su página. */
+  tienePatrimonio: boolean;
   domicilio: string | null;
   mapaUrl: string | null;
   descripcion: string | null;
@@ -78,6 +82,17 @@ export interface ContenidoSitioPublico {
   preguntas: PreguntaPublica[];
 }
 
+/** Una ficha del patrimonio de un cementerio, como la muestra su página (23/12/2026). */
+export interface FichaPatrimonioPublica {
+  id: number;
+  categoria: CategoriaPatrimonio;
+  nombre: string;
+  detalle: string | null;
+  texto: string | null;
+  ubicacion: string | null;
+  foto: ImagenSitio | null;
+}
+
 /** Lo que se lee de una foto subida para mostrarla (nunca la ruta del almacén ni quién la subió). */
 const FOTO_SUBIDA = { id: true, alt: true, credito: true, ancho: true, alto: true, sha256: true, activa: true } as const;
 
@@ -89,7 +104,7 @@ export async function contenidoSitioPublico(
   const cementerios = await leer.cementerio.findMany({
     where: { activo: true, OR: [{ sitio: { is: null } }, { sitio: { is: { visible: true } } }] },
     orderBy: { id: "asc" },
-    include: { sitio: { include: { fotoSubida: { select: FOTO_SUBIDA } } } },
+    include: { sitio: { include: { fotoSubida: { select: FOTO_SUBIDA } } }, patrimonio: { where: { activo: true }, select: { id: true }, take: 1 } },
   });
   const recorridos = await leer.sitioRecorrido.findMany({
     where: { activo: true },
@@ -113,7 +128,9 @@ export async function contenidoSitioPublico(
 
   const publicos: CementerioPublico[] = cementerios.map((c) => ({
     id: c.id,
+    codigo: c.codigo,
     nombre: c.nombre,
+    tienePatrimonio: c.patrimonio.length > 0,
     domicilio: c.sitio?.domicilio ?? null,
     mapaUrl: c.sitio?.mapaUrl ?? null,
     descripcion: c.sitio?.descripcion ?? null,
@@ -156,4 +173,27 @@ export async function contenidoSitioPublico(
     contacto: datosContacto && Object.values(datosContacto).some((v) => v !== null) ? datosContacto : null,
     preguntas: preguntas.map((p) => ({ id: p.id, pregunta: p.pregunta, respuesta: p.respuesta })),
   };
+}
+
+/**
+ * Las fichas de patrimonio que se muestran de un cementerio (23/12/2026):
+ * activas, por orden y nombre. Aparte de `contenidoSitioPublico`: los textos
+ * son largos y los usa una sola página. Quien llama ya resolvió que el
+ * cementerio es visible.
+ */
+export async function fichasDeCementerio(leer: Pick<LectorSitio, "sitioPatrimonio">, cementerioId: number): Promise<FichaPatrimonioPublica[]> {
+  const fichas = await leer.sitioPatrimonio.findMany({
+    where: { cementerioId, activo: true },
+    orderBy: [{ orden: "asc" }, { nombre: "asc" }, { id: "asc" }],
+    include: { fotoSubida: { select: FOTO_SUBIDA } },
+  });
+  return fichas.map((f) => ({
+    id: f.id,
+    categoria: f.categoria as CategoriaPatrimonio,
+    nombre: f.nombre,
+    detalle: f.detalle,
+    texto: f.texto,
+    ubicacion: f.ubicacion,
+    foto: imagenDeFila(null, f.fotoSubida),
+  }));
 }

@@ -6,6 +6,7 @@ import {
   EntradaCementerioSitio,
   EntradaContacto,
   EntradaNovedad,
+  EntradaPatrimonio,
   EntradaPregunta,
   EntradaRecorrido,
   esCorreo,
@@ -212,5 +213,32 @@ describe("los mismos límites que la migración *_sitio_publico", () => {
     ["respuesta", LARGOS.respuesta],
   ])("%s: hasta %i", (columna, largo) => {
     expect(sql).toContain(`char_length(${columna}) BETWEEN 1 AND ${largo} `);
+  });
+});
+
+describe("patrimonio de un cementerio (23/12/2026)", () => {
+  const ficha = { cementerioId: 1, categoria: "monumento", nombre: "Mausoleo de prueba", activo: true, orden: 0 };
+
+  it("una ficha: nombre, categoría y cementerio obligatorios; lo demás vacío queda null", () => {
+    expect(leerEntradaSitio(EntradaPatrimonio, { ...ficha, detalle: " ", texto: "Uno\r\n\r\n\r\nDos" })).toMatchObject({ detalle: null, texto: "Uno\n\nDos", ubicacion: null, fotoId: null });
+    expect(errores(EntradaPatrimonio, { ...ficha, cementerioId: 0, categoria: "otra", nombre: "" }).map((e) => e.ruta)).toEqual(["cementerioId", "categoria", "nombre"]);
+  });
+
+  it("una imagen de la galería necesita su foto, salvo que no se muestre", () => {
+    expect(errores(EntradaPatrimonio, { ...ficha, categoria: "galeria" }).map((e) => e.ruta)).toEqual(["foto"]);
+    expect(errores(EntradaPatrimonio, { ...ficha, categoria: "galeria", activo: false })).toEqual([]);
+    expect(errores(EntradaPatrimonio, { ...ficha, categoria: "galeria", fotoId: "3f2a1b4c-0000-4000-8000-000000000001" })).toEqual([]);
+  });
+
+  it("los largos son los de los CHECKs de la migración", () => {
+    const sql = readFileSync(path.join("prisma", "migrations", "20261223120000_sitio_patrimonio", "migration.sql"), "utf8");
+    for (const [columna, max] of [
+      ["nombre", LARGOS.nombrePatrimonio],
+      ["detalle", LARGOS.detallePatrimonio],
+      ["texto", LARGOS.textoPatrimonio],
+      ["ubicacion", LARGOS.ubicacionPatrimonio],
+    ] as const) {
+      expect(sql, columna).toContain(`char_length(${columna}) BETWEEN 1 AND ${max} `);
+    }
   });
 });

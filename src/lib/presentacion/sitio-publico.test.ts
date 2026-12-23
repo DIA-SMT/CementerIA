@@ -10,6 +10,9 @@ import {
   partesFechaRecorrido,
   tituloCementerios,
   type RutaInterna,
+  idDeFicha,
+  rutaCementerio,
+  rutaFicha,
 } from "./sitio-publico";
 
 describe("página pública: presentación del contenido del sitio", () => {
@@ -68,5 +71,20 @@ describe("página pública: presentación del contenido del sitio", () => {
     expect(hrefComoLlegar("Calle 1", "https://maps.app.goo.gl/x")).toBe("https://maps.app.goo.gl/x");
     expect(hrefComoLlegar("Av. Siempre Viva 742", null)).toBe("https://www.google.com/maps/search/?api=1&query=Av.%20Siempre%20Viva%20742");
     expect(hrefComoLlegar(null, "https://maps.app.goo.gl/x")).toBeNull();
+  });
+});
+
+describe("las direcciones de un cementerio y sus fichas (23/12/2026)", () => {
+  it("el cementerio, con su sección", () => {
+    expect(rutaCementerio("JARDIN_NORTE")).toBe("/cementerios/jardin-norte");
+    expect(rutaCementerio("OESTE", "cementerio")).toBe("/cementerios/oeste");
+    expect(rutaCementerio("OESTE", "galeria")).toBe("/cementerios/oeste?seccion=galeria");
+  });
+
+  it("la ficha: manda el número, el nombre solo acompaña", () => {
+    expect(rutaFicha("OESTE", { id: 12, nombre: "  Muñoz, José «Pepe» " })).toBe("/cementerios/oeste/12-munoz-jose-pepe");
+    expect(rutaFicha("OESTE", { id: 12, nombre: "¿?" })).toBe("/cementerios/oeste/12");
+    expect(["12-munoz", "12-otro-nombre", "12"].map(idDeFicha)).toEqual([12, 12, 12]);
+    expect(["munoz", "0-x", "12x", "", "-12", "99999999999"].map(idDeFicha)).toEqual([null, null, null, null, null, null]);
   });
 });

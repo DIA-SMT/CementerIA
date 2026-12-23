@@ -13,7 +13,7 @@
 -- ni expedientes. El administrador inicial va aparte, en
 -- .local/35_admin_inicial.sql (lleva un CUIL real y no se versiona).
 -- Idempotente: lo que ya existe (por clave) no se toca.
--- Huella de prisma/semilla/ y prisma/seed.ts: b6a9a189d2d655a2f8f760b9ea9cc5db75d0ed3d7c0d1878f7fba06487f5accc
+-- Huella de prisma/semilla/ y prisma/seed.ts: 1c69a8f94c05d1194b4e67551280f12a2904e8c92a5d9382f8985e453fdad1c1
 
 DO $$
 BEGIN

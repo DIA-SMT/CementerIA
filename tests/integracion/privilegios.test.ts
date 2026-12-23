@@ -52,6 +52,8 @@ const PRIVILEGIOS_APP: Record<string, string[]> = {
   // 30/10/2026 (*_sitio_fotos): las fotos se dan de baja, no se borran.
   "public.sitio_fotos": [S, I, U],
   "public.sitio_novedades": [S, I, U, D],
+  // 23/12/2026 (*_sitio_patrimonio): una ficha se desactiva.
+  "public.sitio_patrimonio": [S, I, U],
   "public.sitio_preguntas": [S, I, U],
   "public.sitio_recorrido_fechas": [S, I, U, D],
   "public.sitio_recorridos": [S, I, U],
@@ -118,6 +120,8 @@ describe("privilegios de cementeria_app", () => {
     "public.sitio_preguntas",
     // 30/10/2026: una foto subida se da de baja.
     "public.sitio_fotos",
+    // 23/12/2026: una ficha de patrimonio se desactiva.
+    "public.sitio_patrimonio",
     // 30/11/2026: una concesión se da de baja.
     "public.concesiones",
   ];
@@ -342,6 +346,9 @@ describe("triggers (2.11)", () => {
     ["sitio_fotos", "auditar_cambio", "AFTER INSERT OR DELETE OR UPDATE ON public.sitio_fotos FOR EACH ROW EXECUTE FUNCTION auditar_cambio('id')"],
     ["sitio_fotos", "sitio_fotos_proteger", "BEFORE UPDATE ON public.sitio_fotos FOR EACH ROW EXECUTE FUNCTION sitio_fotos_proteger()"],
     ["sitio_novedades", "auditar_cambio", "AFTER INSERT OR DELETE OR UPDATE ON public.sitio_novedades FOR EACH ROW EXECUTE FUNCTION auditar_cambio('id')"],
+    // 23/12/2026 (*_sitio_patrimonio).
+    ["sitio_patrimonio", "auditar_cambio", "AFTER INSERT OR DELETE OR UPDATE ON public.sitio_patrimonio FOR EACH ROW EXECUTE FUNCTION auditar_cambio('id')"],
+    ["sitio_patrimonio", "sitio_foto_activa", "BEFORE INSERT OR UPDATE OF foto_id ON public.sitio_patrimonio FOR EACH ROW EXECUTE FUNCTION sitio_foto_activa()"],
     ["sitio_preguntas", "auditar_cambio", "AFTER INSERT OR DELETE OR UPDATE ON public.sitio_preguntas FOR EACH ROW EXECUTE FUNCTION auditar_cambio('id')"],
     ["sitio_recorrido_fechas", "auditar_cambio", "AFTER INSERT OR DELETE OR UPDATE ON public.sitio_recorrido_fechas FOR EACH ROW EXECUTE FUNCTION auditar_cambio('id')"],
     ["sitio_recorridos", "auditar_cambio", "AFTER INSERT OR DELETE OR UPDATE ON public.sitio_recorridos FOR EACH ROW EXECUTE FUNCTION auditar_cambio('id')"],
@@ -397,6 +404,7 @@ describe("columnas identity", () => {
         { tabla: "public.plantillas", identity: "d" },
         // 28/10/2026 (*_sitio_publico): como los catálogos.
         { tabla: "public.sitio_novedades", identity: "d" },
+        { tabla: "public.sitio_patrimonio", identity: "d" },
         { tabla: "public.sitio_preguntas", identity: "d" },
         { tabla: "public.sitio_recorrido_fechas", identity: "d" },
         { tabla: "public.sitio_recorridos", identity: "d" },
@@ -493,6 +501,9 @@ describe("índices (pg_indexes contra la lista esperada)", () => {
     ["sitio_contacto_pkey", UNICO, "public.sitio_contacto USING btree (id)"],
     ["sitio_novedades_desde_hasta_idx", "", "public.sitio_novedades USING btree (desde, hasta)"],
     ["sitio_novedades_pkey", UNICO, "public.sitio_novedades USING btree (id)"],
+    ["sitio_patrimonio_cementerio_id_categoria_orden_idx", "", "public.sitio_patrimonio USING btree (cementerio_id, categoria, orden)"],
+    ["sitio_patrimonio_foto_id_idx", "", "public.sitio_patrimonio USING btree (foto_id)"],
+    ["sitio_patrimonio_pkey", UNICO, "public.sitio_patrimonio USING btree (id)"],
     ["sitio_preguntas_pkey", UNICO, "public.sitio_preguntas USING btree (id)"],
     ["sitio_recorrido_fechas_fecha_idx", "", "public.sitio_recorrido_fechas USING btree (fecha)"],
     ["sitio_recorrido_fechas_pkey", UNICO, "public.sitio_recorrido_fechas USING btree (id)"],

@@ -160,6 +160,30 @@ export const RECORRIDOS_DESARROLLO = [
   },
 ] as const;
 
+/**
+ * Fichas de patrimonio de ejemplo (23/12/2026): inventadas y marcadas, para
+ * que nadie las tome por historia. Sin galería: necesita fotos subidas.
+ */
+export const PATRIMONIO_DESARROLLO = [
+  {
+    categoria: "monumento",
+    nombre: "Mausoleo de ejemplo",
+    detalle: "Autor ficticio, 1900 (ejemplo)",
+    texto: "Ficha de ejemplo de la semilla de desarrollo: acá va la historia del monumento, su autor y su estilo.\n\nCada párrafo se separa con una línea en blanco.",
+    ubicacion: `Avenida principal ${PRUEBA}`,
+    orden: 10,
+  },
+  { categoria: "monumento", nombre: "Escultura de ejemplo", detalle: null, texto: "Otra ficha de ejemplo, sin más datos que su texto.", ubicacion: null, orden: 20 },
+  {
+    categoria: "personalidad",
+    nombre: "Personalidad de ejemplo",
+    detalle: "Escritora ficticia, 1850 a 1920 (ejemplo)",
+    texto: "Ficha de ejemplo de la semilla de desarrollo: acá va una biografía breve.",
+    ubicacion: `Sección A ${PRUEBA}`,
+    orden: 10,
+  },
+] as const;
+
 export const NOVEDAD_DESARROLLO = {
   titulo: "Horario especial por el Día de los Fieles Difuntos (ejemplo)",
   texto: "Novedad de ejemplo de la semilla de desarrollo: acá la Dirección publica horarios especiales, cortes por mantenimiento o fechas nuevas de recorridos.",
@@ -175,6 +199,7 @@ export const CONTACTO_DESARROLLO = {
 
 export interface ResumenSitioDesarrollo {
   cementerios: number;
+  patrimonio: number;
   recorridos: number;
   fechas: number;
   novedades: number;
@@ -189,7 +214,7 @@ export interface ResumenSitioDesarrollo {
 export async function sembrarSitioDesarrollo(cliente: Cliente, ahora: Date = new Date()): Promise<ResumenSitioDesarrollo> {
   const hoy = hoyEnTucuman(ahora);
   return conActorEn(cliente, SISTEMA, "Semilla de desarrollo: sitio público de ejemplo", async (tx) => {
-    const r: ResumenSitioDesarrollo = { cementerios: 0, recorridos: 0, fechas: 0, novedades: 0, contacto: 0 };
+    const r: ResumenSitioDesarrollo = { cementerios: 0, patrimonio: 0, recorridos: 0, fechas: 0, novedades: 0, contacto: 0 };
     const cementerios = new Map((await tx.cementerio.findMany({ select: { id: true, codigo: true } })).map((c) => [c.codigo, c.id]));
 
     for (const c of CEMENTERIOS_SITIO_DESARROLLO) {
@@ -210,6 +235,13 @@ export async function sembrarSitioDesarrollo(cliente: Cliente, ahora: Date = new
         },
       });
       r.cementerios += 1;
+    }
+
+    const oeste = cementerios.get("OESTE");
+    for (const ficha of PATRIMONIO_DESARROLLO) {
+      if (oeste === undefined || (await tx.sitioPatrimonio.findFirst({ where: { nombre: ficha.nombre } }))) continue;
+      await tx.sitioPatrimonio.create({ data: { ...ficha, cementerioId: oeste, activo: true } });
+      r.patrimonio += 1;
     }
 
     for (const rec of RECORRIDOS_DESARROLLO) {

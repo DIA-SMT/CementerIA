@@ -43,6 +43,11 @@ export const LARGOS = {
   // Fotos subidas (30/10/2026, *_sitio_fotos).
   altFoto: 200,
   creditoFoto: 200,
+  // Patrimonio (23/12/2026, *_sitio_patrimonio).
+  nombrePatrimonio: 120,
+  detallePatrimonio: 160,
+  textoPatrimonio: 6000,
+  ubicacionPatrimonio: 160,
 } as const;
 
 /** El texto alternativo de una foto subida: al menos esto (que diga qué se ve). */
@@ -363,6 +368,36 @@ export const EntradaPregunta = z.object({
   activa: z.boolean(),
 });
 export type EntradaPregunta = z.input<typeof EntradaPregunta>;
+
+// Patrimonio de un cementerio (23/12/2026; docs/api-dominio.md, sección 25.8)
+
+/** Las categorías de una ficha (las del CHECK), en el orden de las pestañas. */
+export const CATEGORIAS_PATRIMONIO = ["monumento", "personalidad", "galeria"] as const;
+export type CategoriaPatrimonio = (typeof CATEGORIAS_PATRIMONIO)[number];
+
+/**
+ * Una ficha. La foto es siempre una subida: una ilustrativa del kit pasaría
+ * por un monumento de verdad. En la galería, la foto es la ficha.
+ */
+export const EntradaPatrimonio = z
+  .object({
+    id: Id.nullish(),
+    cementerioId: z.int("Elegí el cementerio").positive("Elegí el cementerio"),
+    categoria: z.enum(CATEGORIAS_PATRIMONIO, "Elegí una de las categorías"),
+    nombre: lineaObligatoria(LARGOS.nombrePatrimonio, "Escribí el nombre"),
+    detalle: linea(LARGOS.detallePatrimonio),
+    texto: parrafos(LARGOS.textoPatrimonio),
+    ubicacion: linea(LARGOS.ubicacionPatrimonio),
+    fotoId: FotoId,
+    activo: z.boolean(),
+    orden: Orden,
+  })
+  .superRefine((d, ctx) => {
+    if (d.categoria === "galeria" && d.activo && d.fotoId === null) {
+      ctx.addIssue({ code: "custom", path: ["foto"], message: "Una imagen de la galería necesita su foto: subila en la pestaña Fotos y elegila acá" });
+    }
+  });
+export type EntradaPatrimonio = z.input<typeof EntradaPatrimonio>;
 
 // Fotos subidas (30/10/2026; docs/api-dominio.md, sección 25.7)
 

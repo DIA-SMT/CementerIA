@@ -149,7 +149,7 @@ async function main(): Promise<void> {
       console.log(
         sitioTotal === 0
           ? "Sitio público de ejemplo: ya estaba."
-          : `Sitio público de ejemplo: ${sitio.cementerios} cementerios, ${sitio.recorridos} recorridos con ${sitio.fechas} fechas, ${sitio.novedades} novedad y ${sitio.contacto} contacto.`,
+          : `Sitio público de ejemplo: ${sitio.cementerios} cementerios con ${sitio.patrimonio} fichas de patrimonio, ${sitio.recorridos} recorridos con ${sitio.fechas} fechas, ${sitio.novedades} novedad y ${sitio.contacto} contacto.`,
       );
       // Los "llegó" de pasos que el expediente ya dejó, leídos (prisma/semilla/avisos.ts).
       const leidos = await leerAvisosViejos(cliente);

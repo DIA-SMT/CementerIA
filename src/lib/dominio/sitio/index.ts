@@ -16,6 +16,7 @@ import {
   guardarCementerioSitio,
   guardarContacto,
   guardarNovedad,
+  guardarPatrimonio,
   guardarPregunta,
   guardarRecorrido,
   quitarFechaRecorrido,
@@ -23,16 +24,19 @@ import {
   type DependenciasSitio,
 } from "./admin";
 import { autorizarSubidaFoto, bajaFotoSitio, confirmarSubidaFoto, guardarFotoSitio, subirFotoSitio } from "./fotos";
-import { contenidoSitioPublico } from "./lectura";
+import { contenidoSitioPublico, fichasDeCementerio } from "./lectura";
 
 export function crearServicioSitio(deps: DependenciasSitio) {
   const ahora = () => deps.ahora?.() ?? new Date();
   return {
     /** Lo que ve la página pública (sin sesión). */
     contenidoPublico: () => contenidoSitioPublico(deps.leer, ahora()),
+    /** Las fichas de patrimonio que se muestran de un cementerio (23/12/2026, sin sesión). */
+    patrimonioPublico: (cementerioId: number) => fichasDeCementerio(deps.leer, cementerioId),
     /** Todo, para /admin/sitio-publico. */
     contenidoAdmin: (usuario: UsuarioPermisos) => contenidoSitioAdmin(deps, usuario),
     guardarCementerio: (usuario: UsuarioPermisos, entrada: unknown, motivo?: string | null) => guardarCementerioSitio(deps, usuario, entrada, motivo ?? null),
+    guardarPatrimonio: (usuario: UsuarioPermisos, entrada: unknown, motivo?: string | null) => guardarPatrimonio(deps, usuario, entrada, motivo ?? null),
     guardarRecorrido: (usuario: UsuarioPermisos, entrada: unknown, motivo?: string | null) => guardarRecorrido(deps, usuario, entrada, motivo ?? null),
     agregarFecha: (usuario: UsuarioPermisos, entrada: unknown, motivo?: string | null) => agregarFechaRecorrido(deps, usuario, entrada, motivo ?? null),
     quitarFecha: (usuario: UsuarioPermisos, id: number, motivo?: string | null) => quitarFechaRecorrido(deps, usuario, id, motivo ?? null),
@@ -60,6 +64,7 @@ export type {
   FilaCementerioSitio,
   FilaFechaRecorrido,
   FilaNovedad,
+  FilaPatrimonio,
   FilaPregunta,
   FilaRecorrido,
   LectorSitio,
@@ -68,5 +73,5 @@ export type {
 export type { DependenciasFotos, FilaFoto, ResultadoFoto, UsoFoto } from "./fotos";
 export { textoUsos } from "./fotos";
 export * from "./imagenes";
-export type { CementerioPublico, ContenidoSitioPublico, FechaRecorridoPublica, NovedadPublica, PreguntaPublica, RecorridoPublico } from "./lectura";
+export type { CementerioPublico, ContenidoSitioPublico, FechaRecorridoPublica, FichaPatrimonioPublica, NovedadPublica, PreguntaPublica, RecorridoPublico } from "./lectura";
 export * from "./validacion";

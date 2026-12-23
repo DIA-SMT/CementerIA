@@ -75,6 +75,8 @@ model Cementerio {
   /// El registro del simulador de la renovación (30/11/2026, migración *_concesiones).
   concesiones Concesion[]
   recorridos  SitioRecorrido[]
+  /// Las fichas de su página (23/12/2026, migración *_sitio_patrimonio).
+  patrimonio  SitioPatrimonio[]
 
   @@map("cementerios")
   @@schema("public")
@@ -795,6 +797,38 @@ model SitioPregunta {
   @@schema("public")
 }
 
+/// Una ficha del patrimonio de un cementerio (23/12/2026, migración
+/// *_sitio_patrimonio): un monumento, una personalidad o una imagen de la
+/// galería. Se ve en /cementerios/<cementerio> y cada una tiene su dirección,
+/// con el id (sirve para un QR). No se borra: se desactiva.
+model SitioPatrimonio {
+  id            Int      @id @default(autoincrement())
+  cementerioId  Int      @map("cementerio_id") @db.SmallInt
+  /// monumento | personalidad | galeria (CHECK).
+  categoria     String
+  nombre        String
+  /// Una línea: el autor y el año, a qué se dedicó, las fechas.
+  detalle       String?
+  /// La historia o la biografía, en párrafos.
+  texto         String?
+  /// Dónde está dentro del cementerio.
+  ubicacion     String?
+  /// Siempre una foto subida: las ilustrativas del kit no son de estos cementerios.
+  fotoId        String?  @map("foto_id") @db.Uuid
+  activo        Boolean  @default(true)
+  orden         Int      @default(0) @db.SmallInt
+  creadoEn      DateTime @default(now()) @map("creado_en") @db.Timestamptz
+  actualizadoEn DateTime @default(now()) @updatedAt @map("actualizado_en") @db.Timestamptz
+
+  cementerio Cementerio @relation(fields: [cementerioId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  fotoSubida SitioFoto? @relation(fields: [fotoId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([cementerioId, categoria, orden])
+  @@index([fotoId])
+  @@map("sitio_patrimonio")
+  @@schema("public")
+}
+
 /// Una foto que subió la Dirección para la página pública (30/10/2026,
 /// migración *_sitio_fotos). Se guarda solo lo procesado: dos WebP (960 y 1920
 /// px de ancho, sin agrandar) sin metadatos, en `<ruta>/960.webp` y
@@ -824,6 +858,7 @@ model SitioFoto {
   subidor     Usuario           @relation(fields: [subidaPor], references: [id], onDelete: Restrict, onUpdate: Restrict)
   cementerios SitioCementerio[]
   recorridos  SitioRecorrido[]
+  patrimonio  SitioPatrimonio[]
 
   @@unique([sha256], map: "sitio_fotos_sha256_activa_key", where: raw("activa"))
   @@map("sitio_fotos")

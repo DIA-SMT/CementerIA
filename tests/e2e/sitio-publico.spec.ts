@@ -18,7 +18,7 @@ import { dialogo, entrarComo, letrasUnicas } from "./ayudas";
 // pase. Mientras tanto, las demás pruebas que abren el sitio
 // (consulta-publica.spec.ts) miran solo lo que está siempre.
 
-const TABLAS_SITIO = ["sitio_cementerios", "sitio_recorridos", "sitio_recorrido_fechas", "sitio_novedades", "sitio_contacto", "sitio_preguntas"] as const;
+const TABLAS_SITIO = ["sitio_cementerios", "sitio_recorridos", "sitio_recorrido_fechas", "sitio_novedades", "sitio_contacto", "sitio_preguntas", "sitio_patrimonio"] as const;
 
 /** Las páginas internas: la ruta, la etiqueta en la barra y el h1 (src/lib/presentacion/sitio-publico.ts). */
 const PAGINAS = [
@@ -223,9 +223,9 @@ test("Dirección cambia un horario desde Administración y se ve en /horarios; u
   await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Sitio público" }).click();
   await expect(page).toHaveURL(/\/admin\/sitio-publico/);
   await expect(page.getByRole("heading", { level: 1, name: "Sitio público" })).toBeVisible();
-  // Dirección ve solo esta sección de Administración.
+  // Dirección ve solo estas dos secciones de Administración.
   const menu = page.getByRole("navigation", { name: "Administración" });
-  await expect(menu.getByRole("link")).toHaveCount(1);
+  await expect(menu.getByRole("link")).toHaveText(["Sitio público", "Concesiones"]);
   await expect(page.getByRole("link", { name: /Ver la página pública/ })).toHaveAttribute("href", "/?vista=publica");
   // Cada pestaña ofrece la página donde se ve lo suyo.
   await expect(page.getByRole("link", { name: /Ver «Cementerios municipales»/ })).toHaveAttribute("href", "/cementerios");
@@ -305,7 +305,7 @@ test("las páginas vacías, como arrancan en producción: cada una dice qué hac
     await c.query("BEGIN");
     await c.query("SELECT set_config('app.usuario_id', '1', true), set_config('app.motivo', 'Prueba e2e: la página vacía', true)");
     for (const t of TABLAS_SITIO) respaldo[t] = (await c.query(`SELECT coalesce(json_agg(t), '[]'::json) AS f FROM public.${t} t`)).rows[0].f as unknown[];
-    for (const t of ["sitio_recorrido_fechas", "sitio_recorridos", "sitio_cementerios", "sitio_novedades", "sitio_contacto", "sitio_preguntas"]) await c.query(`DELETE FROM public.${t}`);
+    for (const t of ["sitio_recorrido_fechas", "sitio_recorridos", "sitio_cementerios", "sitio_novedades", "sitio_contacto", "sitio_preguntas", "sitio_patrimonio"]) await c.query(`DELETE FROM public.${t}`);
     await c.query("COMMIT");
 
     const errores = erroresDeConsola(page);
@@ -328,6 +328,7 @@ test("las páginas vacías, como arrancan en producción: cada una dice qué hac
       await expect(page.getByRole("article", { name: n })).toContainText("Para saber más, consultá en Mesa de Entradas.");
     }
     await expect(page.getByRole("link", { name: /Cómo llegar/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Ver más/ })).toHaveCount(0);
     await expect(page.getByRole("main")).not.toContainText("Las fotos son ilustrativas");
 
     // Sin horarios, a Mesa de Entradas; sin recorridos, escribinos.
@@ -362,12 +363,46 @@ test("las páginas vacías, como arrancan en producción: cada una dice qué hac
     if (Object.keys(respaldo).length === TABLAS_SITIO.length) {
       await c.query("BEGIN");
       await c.query("SELECT set_config('app.usuario_id', '1', true), set_config('app.motivo', 'Prueba e2e: se restituye el sitio', true)");
-      for (const t of ["sitio_cementerios", "sitio_recorridos", "sitio_recorrido_fechas", "sitio_novedades", "sitio_contacto", "sitio_preguntas"]) {
+      for (const t of ["sitio_cementerios", "sitio_recorridos", "sitio_recorrido_fechas", "sitio_novedades", "sitio_contacto", "sitio_preguntas", "sitio_patrimonio"]) {
         await c.query(`INSERT INTO public.${t} SELECT * FROM json_populate_recordset(NULL::public.${t}, $1::json)`, [JSON.stringify(respaldo[t])]);
       }
       await c.query("COMMIT");
     }
     await c.end();
+  }
+});
+
+// ---------------------------------------------------------------------------
+// La página de un cementerio (23/12/2026; docs/api-dominio.md, sección 25.8),
+// con las fichas de la semilla de desarrollo.
+// ---------------------------------------------------------------------------
+
+test("la tarjeta del Oeste abre su página, con sus secciones y cada ficha en su dirección; las demás no tienen «Ver más»", async ({ page }) => {
+  const errores = erroresDeConsola(page);
+  await page.goto("/cementerios");
+  await expect(page.getByRole("link", { name: /^Ver más/ })).toHaveCount(1);
+  // Toda la tarjeta: un clic en la foto, lejos del botón.
+  await page.getByRole("article", { name: "Cementerio del Oeste" }).click({ position: { x: 40, y: 40 } });
+  await expect(page).toHaveURL(/\/cementerios\/oeste$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Cementerio del Oeste" })).toBeVisible();
+  const secciones = page.getByRole("navigation", { name: "Secciones de Cementerio del Oeste" });
+  await expect(secciones.getByRole("link")).toHaveText(["El cementerio", "Patrimonio arquitectónico", "Personalidades"]);
+
+  await secciones.getByRole("link", { name: "Personalidades" }).click();
+  await expect(page).toHaveURL(/\?seccion=personalidades$/);
+  await expect(secciones.getByRole("link", { name: "Personalidades" })).toHaveAttribute("aria-current", "page");
+  await page.getByRole("link", { name: /Personalidad de ejemplo/ }).click();
+  await expect(page).toHaveURL(/\/cementerios\/oeste\/\d+-personalidad-de-ejemplo$/);
+  await expect(page.getByRole("article", { name: "Personalidad de ejemplo" })).toContainText("acá va una biografía breve");
+  const migas = page.getByRole("navigation", { name: "Migas de pan" });
+  await expect(migas.getByRole("link")).toHaveText(["Inicio", "Cementerios", "Cementerio del Oeste"]);
+
+  // La dirección vale con el número solo (un QR viejo); con otro cementerio, no.
+  const id = /(\d+)-personalidad/.exec(page.url())?.[1];
+  expect((await page.request.get(`/cementerios/oeste/${id}`)).status()).toBe(200);
+  expect(errores).toEqual([]);
+  for (const mala of [`/cementerios/norte/${id}`, "/cementerios/oeste/999999", "/cementerios/oeste/hola", "/cementerios/no-existe"]) {
+    expect((await page.request.get(mala)).status(), mala).toBe(404);
   }
 });
 

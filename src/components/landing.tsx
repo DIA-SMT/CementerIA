@@ -15,6 +15,7 @@ import {
   partesFechaRecorrido,
   PASOS_CONSULTA,
   RENOVACION_ONLINE,
+  rutaCementerio,
 } from "@/lib/presentacion/sitio-publico";
 import { SIMULADOR_RENOVACION } from "@/lib/presentacion/simulador-renovacion";
 
@@ -45,10 +46,10 @@ import { SIMULADOR_RENOVACION } from "@/lib/presentacion/simulador-renovacion";
 const BOTON_BASE = "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-semibold transition-colors duration-150";
 const BOTON = `${BOTON_BASE} ${FOCO}`;
 const BOTON_PRIMARIO = `${BOTON} border-primario bg-primario text-white hover:border-primario-oscuro hover:bg-primario-oscuro`;
-const BOTON_SECUNDARIO = `${BOTON} border-pub-borde-control bg-pub-superficie text-pub-titulo hover:border-pub-enlace hover:bg-pub-chip`;
-const TITULO_TARJETA = "text-[1.1875rem] font-bold text-pub-titulo";
+export const BOTON_SECUNDARIO = `${BOTON} border-pub-borde-control bg-pub-superficie text-pub-titulo hover:border-pub-enlace hover:bg-pub-chip`;
+export const TITULO_TARJETA = "text-[1.1875rem] font-bold text-pub-titulo";
 /** Una tarjeta: opaca, con borde y sombra suave. */
-const TARJETA = "rounded-pub-tarjeta border border-pub-borde bg-pub-superficie";
+export const TARJETA = "rounded-pub-tarjeta border border-pub-borde bg-pub-superficie";
 /** Un enlace dentro del texto. */
 const ENLACE = `rounded-sm text-pub-enlace underline underline-offset-2 ${FOCO}`;
 /** El `h2` de cada sección del inicio. */
@@ -66,13 +67,13 @@ const SECCION = "py-14 sm:py-20";
  * las dos con sus dos anchos en `srcSet`, `width`/`height` (no salta al
  * cargar) y perezosa: van debajo del encabezado. Ninguna lleva texto encima.
  */
-function Foto({ foto, className }: { foto: ImagenSitio; className: string }) {
+export function Foto({ foto, className, sizes = "(min-width: 1160px) 560px, (min-width: 760px) 50vw, 100vw" }: { foto: ImagenSitio; className: string; sizes?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- nginx cierra /_next/image: archivos estáticos o ya procesados (dos anchos en WebP).
     <img
       src={foto.src}
       srcSet={foto.srcSet}
-      sizes="(min-width: 1160px) 560px, (min-width: 760px) 50vw, 100vw"
+      sizes={sizes}
       width={foto.ancho}
       height={foto.alto}
       alt={foto.alt}
@@ -88,7 +89,7 @@ function Foto({ foto, className }: { foto: ImagenSitio; className: string }) {
  * lista hay fotos de las dos clases, "Foto ilustrativa" en las del kit (si
  * todas son del kit, lo dice una sola frase para toda la lista).
  */
-function PieFoto({ foto, marcarIlustrativa }: { foto: ImagenSitio | null; marcarIlustrativa: boolean }) {
+export function PieFoto({ foto, marcarIlustrativa }: { foto: ImagenSitio | null; marcarIlustrativa: boolean }) {
   if (!foto) return null;
   const texto = foto.credito ? `Foto: ${foto.credito}` : foto.ilustrativa && marcarIlustrativa ? "Foto ilustrativa" : null;
   return texto ? <p className="text-xs text-pub-texto-secundario [overflow-wrap:anywhere]">{texto}</p> : null;
@@ -105,7 +106,7 @@ function Dato({ etiqueta, children }: { etiqueta: string; children: React.ReactN
   );
 }
 
-function Parrafos({ texto, className }: { texto: string | null; className: string }) {
+export function Parrafos({ texto, className }: { texto: string | null; className: string }) {
   return parrafosDe(texto).map((p, i) => (
     <p key={i} className={`whitespace-pre-line ${className}`}>
       {p}
@@ -172,11 +173,11 @@ function ContactoBreve({ contacto }: { contacto: ContactoSitio | null }) {
   );
 }
 
-function EnlaceComoLlegar({ domicilio, mapaUrl, nombre }: { domicilio: string | null; mapaUrl: string | null; nombre: string }) {
+function EnlaceComoLlegar({ domicilio, mapaUrl, nombre, secundario = false }: { domicilio: string | null; mapaUrl: string | null; nombre: string; secundario?: boolean }) {
   const href = hrefComoLlegar(domicilio, mapaUrl);
   if (!href) return null;
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={BOTON_PRIMARIO}>
+    <a href={href} target="_blank" rel="noopener noreferrer" className={secundario ? BOTON_SECUNDARIO : BOTON_PRIMARIO}>
       <MapPin className="h-4 w-4" aria-hidden="true" />
       Cómo llegar<span className="sr-only"> a {nombre} (se abre el mapa en otra pestaña)</span>
     </a>
@@ -530,7 +531,10 @@ export function CementeriosInicio({ cementerios }: { cementerios: CementerioPubl
         <ul className="grid gap-5 md:grid-cols-3">
           {tres.map((c) => (
             <li key={c.id}>
-              <Link href="/cementerios" className={`tarjeta-enlace group flex h-full flex-col overflow-hidden shadow-pub hover:border-pub-enlace ${TARJETA} ${FOCO}`}>
+              <Link
+                href={c.tienePatrimonio ? rutaCementerio(c.codigo) : "/cementerios"}
+                className={`tarjeta-enlace group flex h-full flex-col overflow-hidden shadow-pub hover:border-pub-enlace ${TARJETA} ${FOCO}`}
+              >
                 {c.foto ? (
                   <Foto foto={c.foto} className="aspect-video w-full object-cover" />
                 ) : (
@@ -619,10 +623,49 @@ export function Cierre({ contacto }: { contacto: ContactoSitio | null }) {
 // /cementerios
 // ---------------------------------------------------------------------------
 
+/**
+ * Todo lo cargado de un cementerio, en su página (23/12/2026): la foto, la
+ * descripción, los datos y los horarios completos.
+ */
+export function DatosCementerio({ c }: { c: CementerioPublico }) {
+  const vacio = !c.domicilio && !c.descripcion && !c.queTiene && !c.horarioSemana && !c.horarioFinDeSemana && !c.horarioEspecial;
+  return (
+    <div className={c.foto ? "grid items-start gap-8 lg:grid-cols-2 lg:gap-12" : ""}>
+      {c.foto ? (
+        <div className="space-y-2">
+          <Foto foto={c.foto} className="aspect-video w-full rounded-pub-tarjeta object-cover" />
+          <PieFoto foto={c.foto} marcarIlustrativa />
+        </div>
+      ) : null}
+      <div className="max-w-[68ch] space-y-4">
+        <Parrafos texto={c.descripcion} className="text-[1.0625rem] leading-relaxed text-pub-texto" />
+        {vacio ? <p className="text-pub-texto-secundario">Para saber más, consultá en Mesa de Entradas.</p> : null}
+        <dl className="space-y-2">
+          <Dato etiqueta="Domicilio">{c.domicilio}</Dato>
+          <Dato etiqueta="Tiene">{c.queTiene}</Dato>
+          <Dato etiqueta="Visitas">{c.horarioSemana ? `Lunes a viernes: ${c.horarioSemana}` : null}</Dato>
+          <Dato etiqueta="Feriados">{c.horarioFinDeSemana ? `Sábados, domingos y feriados: ${c.horarioFinDeSemana}` : null}</Dato>
+          <Dato etiqueta="Especiales">{c.horarioEspecial}</Dato>
+        </dl>
+        <EnlaceComoLlegar domicilio={c.domicilio} mapaUrl={c.mapaUrl} nombre={c.nombre} />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Un cementerio en /cementerios. Con patrimonio cargado (23/12/2026), «Ver
+ * más» abre su página, y la tarjeta entera también: el enlace se extiende
+ * sobre ella (`after:inset-0`) y los otros botones quedan por encima. Es un
+ * solo enlace: el teclado y el lector de pantalla no lo encuentran dos veces.
+ */
 function TarjetaCementerio({ c, hayHorarios, marcarIlustrativa }: { c: CementerioPublico; hayHorarios: boolean; marcarIlustrativa: boolean }) {
   const tieneHorario = Boolean(c.horarioSemana || c.horarioFinDeSemana || c.horarioEspecial);
   return (
-    <article aria-labelledby={`cementerio-${c.id}`} className={`flex flex-col overflow-hidden shadow-pub ${TARJETA}`}>
+    <article
+      aria-labelledby={`cementerio-${c.id}`}
+      className={`relative flex flex-col overflow-hidden shadow-pub ${c.tienePatrimonio ? "tarjeta-enlace group hover:border-pub-enlace" : ""} ${TARJETA}`}
+    >
       {c.foto ? (
         <Foto foto={c.foto} className="aspect-video w-full object-cover" />
       ) : (
@@ -644,9 +687,17 @@ function TarjetaCementerio({ c, hayHorarios, marcarIlustrativa }: { c: Cementeri
           <p className="text-[0.9375rem] text-pub-texto-secundario">Para saber más, consultá en Mesa de Entradas.</p>
         ) : null}
         <div className="mt-auto flex flex-wrap gap-2 pt-1.5">
-          <EnlaceComoLlegar domicilio={c.domicilio} mapaUrl={c.mapaUrl} nombre={c.nombre} />
+          {c.tienePatrimonio ? (
+            <Link href={rutaCementerio(c.codigo)} className={`${BOTON_PRIMARIO} after:absolute after:inset-0 after:content-['']`}>
+              Ver más<span className="sr-only"> sobre {c.nombre}</span>
+              <ArrowRight className="flecha h-4 w-4" aria-hidden="true" />
+            </Link>
+          ) : null}
+          <span className="relative z-10 empty:hidden">
+            <EnlaceComoLlegar domicilio={c.domicilio} mapaUrl={c.mapaUrl} nombre={c.nombre} secundario={c.tienePatrimonio} />
+          </span>
           {tieneHorario && hayHorarios ? (
-            <Link href="/horarios" className={BOTON_SECUNDARIO}>
+            <Link href="/horarios" className={`${BOTON_SECUNDARIO} relative z-10`}>
               Horarios<span className="sr-only"> de visita de {c.nombre}</span>
             </Link>
           ) : null}

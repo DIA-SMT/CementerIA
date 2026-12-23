@@ -1316,6 +1316,26 @@ o fondo fijo es de la versión anterior.
   inicio), pestañas en la URL, tablas apilables con "Modificar", diálogos
   (ancho en Cementerios y Recorridos) y "Quitar" en rojo con confirmación.
 
+### La página de un cementerio (23/12/2026)
+
+`/cementerios/<slug>` (`oeste`, `norte`, `jardin-norte`), para mostrar el
+patrimonio que carga la Dirección. Componentes en
+`src/components/patrimonio.tsx`; datos en api-dominio.md, sección 25.8.
+
+- **Cuándo se llega:** la tarjeta de un cementerio con al menos una ficha
+  activa suma **"Ver más"** (primario; "Cómo llegar" pasa a secundario) y se
+  aprieta **entera**: el enlace del botón cubre la tarjeta (`after:inset-0`) y
+  los demás botones quedan por encima. Un solo enlace para el lector de
+  pantalla, con el nombre del cementerio. Sin fichas, la tarjeta no cambia.
+- **Secciones:** pastillas con enlaces (`?seccion=`, sin JavaScript, la actual
+  con `aria-current`): El cementerio, Patrimonio arquitectónico, Personalidades
+  y Galería. Las vacías no aparecen.
+- **Cada ficha** tiene su página, `/cementerios/oeste/12-lola-mora`, con la
+  foto, el detalle, dónde está y el texto. Manda el número: si cambia el
+  nombre, la dirección vieja sigue andando (sirve para un QR impreso).
+- **Fotos:** solo las que sube la Dirección. Las ilustrativas del kit no se
+  ofrecen acá: pasarían por monumentos reales. Sin foto, la ficha sale igual.
+
 ### Fotos propias (30/10/2026)
 
 La Dirección sube sus fotos en la pestaña **Fotos** de /admin/sitio-publico y

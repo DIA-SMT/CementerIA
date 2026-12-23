@@ -1,9 +1,11 @@
 import "server-only";
+import { cache } from "react";
 import { connection } from "next/server";
 import { publico, type DatosLanding } from "@/lib/dominio/publico/servidor";
-import type { ContenidoSitioPublico } from "@/lib/dominio/sitio";
+import type { CementerioPublico, ContenidoSitioPublico, FichaPatrimonioPublica } from "@/lib/dominio/sitio";
 import { sitio } from "@/lib/dominio/sitio/servidor";
 import { log, resumenError } from "@/lib/log";
+import { slugCementerio } from "@/lib/presentacion/sitio-publico";
 
 /**
  * Lo que leen las páginas públicas (28/10/2026), cada una lo suyo. Si la base
@@ -25,6 +27,30 @@ export async function contenidoDelSitio(pagina: string): Promise<ContenidoSitioP
     return SITIO_VACIO;
   });
 }
+
+export type DatosDeCementerio =
+  | { estado: "ok"; cementerio: CementerioPublico; fichas: FichaPatrimonioPublica[] }
+  /** No está en el catálogo, o la Dirección no lo muestra. */
+  | { estado: "no_existe" }
+  /** La base no respondió: no es un 404. */
+  | { estado: "sin_datos" };
+
+/**
+ * Un cementerio visible con sus fichas de patrimonio (23/12/2026), por su
+ * nombre en la dirección ("oeste"). Con `cache`: los metadatos y la página lo
+ * piden una sola vez.
+ */
+export const paginaDeCementerio = cache(async (slug: string): Promise<DatosDeCementerio> => {
+  await connection();
+  try {
+    const cementerio = (await sitio.contenidoPublico()).cementerios.find((c) => slugCementerio(c.codigo) === slug);
+    if (!cementerio) return { estado: "no_existe" };
+    return { estado: "ok", cementerio, fichas: await sitio.patrimonioPublico(cementerio.id) };
+  } catch (error) {
+    log.error("publico.sitio_sin_datos", { pagina: "/cementerios/[cementerio]", ...resumenError(error) });
+    return { estado: "sin_datos" };
+  }
+});
 
 /** Los trámites de las plantillas publicadas; `null` si la base no respondió ("No pudimos cargar esta información ahora"). */
 export async function tramitesPublicados(): Promise<DatosLanding | null> {

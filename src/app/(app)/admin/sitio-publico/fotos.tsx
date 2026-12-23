@@ -36,7 +36,7 @@ function tamano(bytes: number): string {
 }
 
 function textoUsos(usos: readonly UsoFoto[]): string {
-  return usos.map((u) => (u.tipo === "cementerio" ? u.nombre : `el recorrido «${u.nombre}»`)).join(", ");
+  return usos.map((u) => (u.tipo === "cementerio" ? u.nombre : u.tipo === "recorrido" ? `el recorrido «${u.nombre}»` : `la ficha «${u.nombre}»`)).join(", ");
 }
 
 export function PestanaFotos({ filas, dadasDeBaja, modo }: { filas: readonly FilaFoto[]; dadasDeBaja: number; modo: ModoSubidaFoto }) {
@@ -48,7 +48,7 @@ export function PestanaFotos({ filas, dadasDeBaja, modo }: { filas: readonly Fil
   return (
     <div className="space-y-4">
       <p className="max-w-3xl text-sm text-texto-secundario">
-        Fotos propias para los cementerios y los recorridos de la página pública. Se eligen en la pestaña de cada uno, junto a las ilustrativas. El
+        Fotos propias para los cementerios, su patrimonio (la galería incluida) y los recorridos de la página pública. Se eligen en la pestaña de cada uno. El
         sistema las achica y les quita los datos ocultos (ubicación, cámara, fecha) antes de publicarlas.
       </p>
       <Aviso tono="advertencia" icono={ShieldAlert} titulo="Las fotos del sitio son públicas">
@@ -148,7 +148,7 @@ export function PestanaFotos({ filas, dadasDeBaja, modo }: { filas: readonly Fil
               <Aviso tono="advertencia" titulo="Está en uso">
                 <p>
                   La usa{dandoDeBaja.usos.length > 1 ? "n" : ""}: {textoUsos(dandoDeBaja.usos)}. Al darla de baja, {dandoDeBaja.usos.length > 1 ? "quedan" : "queda"} sin foto
-                  (después le podés elegir otra).
+                  (después le podés elegir otra). Una imagen de la galería, además, deja de mostrarse.
                 </p>
               </Aviso>
             ) : null}
@@ -208,7 +208,7 @@ function FormularioSubida({ modo, onHecho }: { modo: ModoSubidaFoto; onHecho: (m
       setAlt("");
       setCredito("");
       if (entrada.current) entrada.current.value = "";
-      onHecho(`Foto subida: «${r.alt}». Ya se puede elegir en Cementerios y en Recorridos.`);
+      onHecho(`Foto subida: «${r.alt}». Ya se puede elegir en Cementerios, Patrimonio y Recorridos.`);
       router.refresh();
     } finally {
       setPendiente(false);

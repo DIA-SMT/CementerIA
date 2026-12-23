@@ -20,6 +20,8 @@ const Id = z.int().positive();
 
 const EntradaSitio = z.discriminatedUnion("accion", [
   z.object({ accion: z.literal("cementerio"), datos: Datos, motivo: Motivo }),
+  // 23/12/2026: una ficha del patrimonio de un cementerio.
+  z.object({ accion: z.literal("patrimonio"), datos: Datos, motivo: Motivo }),
   z.object({ accion: z.literal("recorrido"), datos: Datos, motivo: Motivo }),
   z.object({ accion: z.literal("fecha"), datos: Datos, motivo: Motivo }),
   z.object({ accion: z.literal("quitar_fecha"), id: Id, motivo: Motivo }),
@@ -43,6 +45,10 @@ export async function procesarSitio(servicio: ServicioSitio, usuario: UsuarioPer
       case "cementerio": {
         const r = await servicio.guardarCementerio(usuario, d.datos, motivo);
         return { ok: true, repetido: r.repetido, mensaje: r.repetido ? SIN_CAMBIOS : "Datos del cementerio guardados: ya se ven en la página pública." };
+      }
+      case "patrimonio": {
+        const r = await servicio.guardarPatrimonio(usuario, d.datos, motivo);
+        return { ok: true, repetido: r.repetido, mensaje: r.repetido ? SIN_CAMBIOS : r.creado ? "Ficha dada de alta." : "Ficha guardada." };
       }
       case "recorrido": {
         const r = await servicio.guardarRecorrido(usuario, d.datos, motivo);
