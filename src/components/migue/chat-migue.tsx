@@ -221,7 +221,7 @@ export function ChatMigue({
             burbuja.handlers.onClick(e);
             if (!e.defaultPrevented) setAbierto(true);
           }}
-          className={`fixed right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-primario text-white shadow-destacada ring-2 ring-white/70 transition-[background-color,transform] duration-150 hover:bg-primario-oscuro active:scale-95 sm:h-auto sm:w-auto sm:gap-2.5 sm:py-1.5 sm:pl-1.5 sm:pr-4 ${c.foco}`}
+          className={`fixed right-4 ${piel === "interno" ? "z-40" : "z-[46]" /* sobre el paso de hoja del tema (45) */} flex h-14 w-14 items-center justify-center rounded-full bg-primario text-white shadow-destacada ring-2 ring-white/70 transition-[background-color,transform] duration-150 hover:bg-primario-oscuro active:scale-95 sm:h-auto sm:w-auto sm:gap-2.5 sm:py-1.5 sm:pl-1.5 sm:pr-4 ${c.foco}`}
         >
           <RetratoMigue prioridad className="h-11 w-11 ring-1 ring-white/40" />
           <span className="hidden text-sm font-semibold sm:inline">{ETIQUETA_BURBUJA}</span>

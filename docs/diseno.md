@@ -1191,6 +1191,15 @@ noche y más denso; la barra y el pie, casi negros; el amarillo y los botones
 `primario` son los mismos. La app interna, `/login` y el comprobante no
 tienen modo oscuro. Lo prueba `tests/e2e/sitio-publico-tema.spec.ts`.
 
+**El paso de hoja** (28/12/2026, el del tablero de Capital Humano y El San
+Miguelino; `src/lib/papel`): al alternar, la pantalla se levanta como una hoja y
+deja ver el otro modo; a oscuro avanza, a claro vuelve. Dura 760 ms. Es una foto
+de lo visible (`html-to-image`, en el navegador: no se sube ni se guarda) que se
+curva en WebGL. La foto se saca al acercarse al botón. Sin WebGL, si no llega en
+900 ms o con "reducir movimiento", cambia directo. El papel va dentro del
+contenedor del sitio con `z-index: 45`: sobre la barra (40), que gira con la
+hoja, y debajo de Migue (46 y 50), que no sale en la foto.
+
 
 ### Las páginas
 

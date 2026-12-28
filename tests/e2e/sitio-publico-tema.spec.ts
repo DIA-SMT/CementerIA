@@ -8,10 +8,15 @@ import { expect, test, type Page } from "@playwright/test";
 // contraste de los tokens `pub-*` contra sus superficies, en los dos modos,
 // incluido el texto blanco sobre el velo de las fotos con la peor foto
 // posible (desde el kit institucional del 30/10/2026; el del texto sobre la
-// foto real se mide aparte, con capturas: docs/diseno.md).
+// foto real se mide aparte, con capturas: docs/diseno.md). Y el paso de hoja
+// del cambio (28/12/2026): el papel aparece, no tapa a Migue y no deja nada.
 //
 // Solo mira lo que está siempre (la barra, los encabezados): las páginas de
 // contenido las vacía un rato sitio-publico.spec.ts.
+
+// Con "reducir movimiento" el cambio es en el acto: lo que se mira acá es el modo.
+// El paso de hoja tiene su prueba, que lo vuelve a prender.
+test.use({ contextOptions: { reducedMotion: "reduce" } });
 
 const CLAVE = "cementeria.sitio-publico.tema";
 const PAGINAS = ["/", "/cementerios", "/horarios", "/recorridos", "/tramites", "/consulta", "/contacto"] as const;
@@ -72,6 +77,41 @@ test("el botón alterna claro y oscuro, lo recuerda al recargar y vuelve al del 
   await page.goto("/login");
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe("normal");
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(244, 247, 251)");
+  expect(errores).toEqual([]);
+});
+
+test("al alternar, la pantalla pasa como una hoja, por debajo de Migue, y no deja nada", async ({ page }) => {
+  const errores = erroresDePagina(page);
+  await page.addInitScript(() => {
+    const w = window as unknown as { papeles: { capa: number; burbuja: number }[] };
+    w.papeles = [];
+    const capa = (s: string) => Number(getComputedStyle(document.querySelector(s)!).zIndex);
+    new MutationObserver((cambios) => {
+      for (const n of cambios.flatMap((c) => [...c.addedNodes])) {
+        if (n instanceof HTMLElement && n.matches(".papel-en-movimiento")) w.papeles.push({ capa: capa(".papel-en-movimiento"), burbuja: capa("[data-migue-burbuja]") });
+      }
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+  await page.goto("/horarios", { waitUntil: "networkidle" });
+  const papeles = () => page.evaluate(() => (window as unknown as { papeles: { capa: number; burbuja: number }[] }).papeles);
+
+  for (const [i, pulsado] of (["true", "false"] as const).entries()) {
+    // La foto se saca al acercarse al botón y vale 4 s: con ella lista, el clic siempre anima.
+    await page.mouse.move(0, 400);
+    await botonTema(page).hover();
+    await page.waitForTimeout(2_000);
+    await botonTema(page).click();
+    await expect(botonTema(page)).toHaveAttribute("aria-pressed", pulsado);
+    await expect(page.locator(".papel-en-movimiento")).toHaveCount(0);
+    await expect(page.locator("html")).not.toHaveAttribute("data-papel-ocupado");
+    await expect(page.locator("html")).not.toHaveAttribute("data-cambiando-tema");
+    await expect(page.locator("[data-papel-letra]")).toHaveCount(0);
+    const vistos = await papeles();
+    expect(vistos).toHaveLength(i + 1);
+    expect(vistos[i].capa).toBeLessThan(vistos[i].burbuja);
+  }
+  expect(await modo(page)).toBe("claro");
   expect(errores).toEqual([]);
 });
 

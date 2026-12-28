@@ -1,7 +1,8 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
-import { useLayoutEffect, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
+import { crearPasoDeHoja } from "@/lib/papel/paso-de-hoja";
 
 /**
  * El modo claro u oscuro del sitio público (28/10/2026; docs/diseno.md,
@@ -13,6 +14,10 @@ import { useLayoutEffect, useSyncExternalStore } from "react";
  * sistema, se borra y se vuelve a "sistema". Sin localStorage (navegación
  * privada estricta, almacenamiento bloqueado), alterna igual mientras dure la
  * página.
+ *
+ * Al alternar, la pantalla pasa como una hoja de papel (28/12/2026, la del
+ * tablero de Capital Humano; src/lib/papel). Con "reducir movimiento", sin WebGL
+ * o si la foto de la pantalla no llega a tiempo, cambia directo.
  *
  * ScriptTema va primero en el contenedor y pone el `data-tema` guardado antes
  * de pintar, mientras el navegador lee el HTML: sin parpadeo. El patrón es el
@@ -35,6 +40,12 @@ export function ScriptTema() {
 function contenedor(): HTMLElement | null {
   return document.querySelector<HTMLElement>("[data-sitio-publico]");
 }
+
+const paso = crearPasoDeHoja({
+  hoja: contenedor,
+  barra: () => document.querySelector<HTMLElement>("[data-sitio-publico] > header"),
+});
+const prepararHoja = () => void paso.preparar();
 
 function guardado(): Tema | null {
   try {
@@ -92,8 +103,21 @@ export function BotonTema({ className }: { className: string }) {
     if (t && contenedor()?.getAttribute("data-tema") !== t) aplicar(t);
   }, []);
 
+  useEffect(() => {
+    const cancelarPrecalentado = paso.precalentar();
+    return () => {
+      cancelarPrecalentado();
+      paso.cancelar();
+    };
+  }, []);
+
   function alternar() {
     const siguiente: Tema = temaActual() === "oscuro" ? "claro" : "oscuro";
+    // A oscuro la hoja avanza; a claro, vuelve.
+    void paso.pasar(siguiente === "oscuro", () => elegir(siguiente));
+  }
+
+  function elegir(siguiente: Tema) {
     const vuelveAlSistema = siguiente === delSistema();
     try {
       if (vuelveAlSistema) window.localStorage.removeItem(CLAVE_TEMA);
@@ -105,7 +129,17 @@ export function BotonTema({ className }: { className: string }) {
   }
 
   return (
-    <button type="button" onClick={alternar} aria-label="Modo oscuro" aria-pressed={tema === null ? undefined : tema === "oscuro"} title="Modo oscuro" className={className}>
+    <button
+      type="button"
+      onClick={alternar}
+      onPointerEnter={prepararHoja}
+      onPointerDown={prepararHoja}
+      onFocus={prepararHoja}
+      aria-label="Modo oscuro"
+      aria-pressed={tema === null ? undefined : tema === "oscuro"}
+      title="Modo oscuro"
+      className={className}
+    >
       <Moon className="h-[18px] w-[18px] pub-oscuro:hidden" aria-hidden="true" />
       <Sun className="hidden h-[18px] w-[18px] pub-oscuro:block" aria-hidden="true" />
     </button>
