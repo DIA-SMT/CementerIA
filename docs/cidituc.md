@@ -11,7 +11,7 @@ simulador quedaría sin uso.
 | Empieza en | `/login` → `/auth/ingresar` | `/tramites/ingresar` → `/auth/cidituc/inicio` |
 | Se valida contra | `/usuarios/authStatusIA` (solo empleados) | `/usuarios/authStatus` |
 | Quién entra | CUIL con alta activa en `/admin/usuarios` | cualquier cuenta activa |
-| Sesión | `cem_sesion` | `cem_vecino`, dos horas |
+| Sesión | `cem_sesion` | `cem_vecino`, ocho horas |
 
 ```
 … → ciudaddigital.smt.gob.ar/#/login?next=cementeria&state=<personal|vecino>-<uuid>
@@ -43,7 +43,7 @@ los dos por el `state`, que tiene que coincidir con el de la cookie.
   formulario y la acción lo controla en el servidor). Los requisitos y el resto
   del sitio se ven sin ingresar.
 - **La sesión:** cookie `cem_vecino` (`__Host-` en producción), firmada,
-  httpOnly, dos horas fijas. Lleva el id de Cidituc, el CUIL, el nombre y el
+  httpOnly, ocho horas fijas. Lleva el id de Cidituc, el CUIL, el nombre y el
   apellido. No se guarda nada en la base y el token de Cidituc se descarta.
 - **Nunca entra al panel:** es otra cookie, con otra audiencia de firma.
 - **Salir** cierra también Ciudad Digital en ese navegador (`?logout=1`), que si

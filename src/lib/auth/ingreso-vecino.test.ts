@@ -55,7 +55,7 @@ describe("los errores", () => {
 });
 
 describe("la sesión del vecino", () => {
-  it("va y vuelve, y vence a las dos horas", async () => {
+  it("va y vuelve, y vence a las ocho horas", async () => {
     const token = await firmarVecino(VECINO, SECRETO, 1_000_000);
     expect(await verificarVecino(token, SECRETO, 1_000_000 + VIDA_VECINO_SEG - 1)).toEqual(VECINO);
     expect(await verificarVecino(token, SECRETO, 1_000_000 + VIDA_VECINO_SEG + 1)).toBeNull();

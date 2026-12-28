@@ -228,8 +228,8 @@ export async function verificarSinAcceso(
 // ---------------------------------------------------------------------------
 
 export const COOKIE_VECINO = "cem_vecino";
-/** [C] Fija, sin renovación: alcanza para un trámite y no queda abierta en una computadora compartida. */
-export const VIDA_VECINO_SEG = 2 * 60 * 60;
+/** [C] Fija, sin renovación: una jornada (28/12/2026; antes, dos horas), sin quedar abierta de un día para otro en una computadora compartida. */
+export const VIDA_VECINO_SEG = 8 * 60 * 60;
 
 /**
  * Quién es, según Cidituc. Vive solo en la cookie, firmada y httpOnly: no se
