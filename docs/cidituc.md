@@ -2,8 +2,9 @@
 
 Desde el 23/12/2026, con el mismo esquema de la Subasta solidaria y El San
 Miguelino. Son dos ingresos que comparten el login, la clave (`cementeria`) y la
-URL de regreso, cada uno con su interruptor y **los dos apagados** hasta
-completar "Para prenderlo".
+URL de regreso, cada uno con su interruptor. El de vecinos **no se prende antes
+de que CIDITuc publique el paso 2** de "Para prenderlo": no tiene respaldo y el
+simulador quedaría sin uso.
 
 | | Personal (`CIDITUC_HABILITADO`) | Vecinos (`CIDITUC_VECINOS`) |
 |---|---|---|
@@ -58,10 +59,8 @@ los dos por el `state`, que tiene que coincidir con el de la cookie.
 
 ## Para prenderlo
 
-1. **Dominio.** `cementeria.smt.gob.ar` (o el que se elija) apuntando a la VPS,
-   en nginx, con certificado y en `APP_URL` (docs/despliegue-vps.md, sección 9).
-   No conviene anotar el de sslip.io: su DNS es de un tercero y a esa dirección
-   llegan los tokens.
+1. **Dominio.** Hecho el 28/12/2026: `cementeria.smt.gob.ar`, en nginx, con
+   certificado y en `APP_URL` (docs/despliegue-vps.md, sección 9).
 2. **El login** (repo `cidituc`, `src/routes/PrivateRoute.jsx`): el cambio de
    abajo, por PR a `master`; lo publica el equipo de Cidituc. Se comprueba en el
    bundle **publicado**, no en el repo:
@@ -70,7 +69,7 @@ los dos por el `state`, que tiene que coincidir con el de la cookie.
    B=$(curl -s https://ciudaddigital.smt.gob.ar/ | grep -oE '/assets/index-[^"]+\.js' | head -1)
    curl -s "https://ciudaddigital.smt.gob.ar$B" | grep -oE 'https://cementeria[a-z0-9.-]*/auth/cidituc/callback'
    ```
-3. **nginx de la VPS.** El log de acceso guarda la query, y la del callback trae
+3. **nginx de la VPS.** Hecho el 28/12/2026. El log de acceso guarda la query, y la del callback trae
    el token. Antes de `location /` (y repetir ahí sus `proxy_set_header`):
 
    ```nginx

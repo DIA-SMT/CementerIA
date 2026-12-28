@@ -29,7 +29,7 @@ se siguen aplicando desde la PC del admin, contra Supabase
 | Nombre corto (usuario, carpeta) | `cementeria` |
 | Puerto | `3019`. La tabla del 18/11/2026 daba el 3010, pero el 25/11 ya lo usaba sitrepe; el 3019 no estaba en escucha ni en ninguna configuración. Si alguna vez cambia, cambiarlo en los tres archivos de `deploy/vps/`. |
 | Repositorio | `DIA-SMT/CementerIA` (público: el clon no pide credenciales) |
-| Dominio provisorio | `cementeria.195-35-42-168.sslip.io` |
+| Dominio | `cementeria.smt.gob.ar` (desde el 28/12/2026). El provisorio, `cementeria.195-35-42-168.sslip.io`, redirige a él |
 
 ```sh
 # El puerto no tiene que aparecer en ninguno de los dos:
@@ -144,7 +144,7 @@ Si `base` no da `ok`, revisar `DATABASE_URL` y `DATABASE_CA_FILE`.
 cp /srv/cementeria/actual/deploy/vps/nginx-cementeria.conf /etc/nginx/sites-available/cementeria
 ln -s /etc/nginx/sites-available/cementeria /etc/nginx/sites-enabled/cementeria
 nginx -t && systemctl reload nginx
-certbot --nginx -d cementeria.195-35-42-168.sslip.io
+certbot --nginx -d cementeria.smt.gob.ar
 ```
 
 Después, en el bloque 443 que escribió certbot, lo mismo que en la guía:
@@ -194,7 +194,7 @@ Vercel.
 
 ## 8. Verificación
 
-Las tres pruebas de la guía (paso 7) con `D=cementeria.195-35-42-168.sslip.io`:
+Las tres pruebas de la guía (paso 7) con `D=cementeria.smt.gob.ar`:
 la portada en 200, su CSS en 200 y `/.env`, `/.env.local`, `/.git/config` y
 `/package.json` **sin su contenido**. En CementerIA no dan 404 sino 303 a
 `/login?volver=…`: toda ruta que no es pública pasa por el proxy de sesión
@@ -216,13 +216,14 @@ Además, lo de [despliegue-vercel.md](despliegue-vercel.md), sección 9:
 
 ## 9. El pase
 
-- **`APP_URL` y el QR.** Las carátulas impresas llevan un QR con `APP_URL`. Si
-  se imprimen con el dominio de sslip.io, ese QR deja de andar cuando cambie el
-  dominio. Mientras la VPS sea solo de prueba, conviene que la Dirección siga
-  imprimiendo desde Vercel; el pase real, con el dominio definitivo.
-- **Dominio definitivo.** Cuando Sistemas lo delegue a la VPS: agregarlo al
-  `server_name`, `certbot --nginx -d <dominio> -d cementeria.195-35-42-168.sslip.io`,
-  `APP_URL=https://<dominio>` y `pm2 reload cementeria`.
+- **Dominio definitivo.** `cementeria.smt.gob.ar`, desde el 28/12/2026, con su propio
+  certificado (certbot lo renueva y recarga nginx) y en `APP_URL`, que es la
+  dirección del QR de las carátulas.
+- **El provisorio redirige** con la misma ruta: siguen andando los QR ya
+  impresos con él, y el ingreso con CIDITuc empieza y termina en el mismo
+  dominio (la cookie del `state` es de cada uno). No borrarlo.
+- **El regreso de CIDITuc** (`location = /auth/cidituc/callback`) va sin registro
+  de acceso: la query trae el token ([cidituc.md](cidituc.md)).
 - **Apagar Vercel** recién cuando la sección 8 dé todo bien. Primero los crons
   (borrarlos de `vercel.json` o pausar el proyecto) y después el proyecto. Al
   final, revocar en Supabase la clave secreta `cementeria-vercel`.
