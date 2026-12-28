@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { ArrowRight, MessageCircle } from "lucide-react";
+import { PedirIngreso, VecinoIngresado } from "@/components/ingreso-vecino";
 import { PaginaInterna } from "@/components/publico";
 import {
   AvisoBeta,
@@ -14,6 +15,7 @@ import {
   ResultadoSimulacion,
   TARJETA_SIMULADOR,
 } from "@/components/simulador-renovacion";
+import { vecinoActual } from "@/lib/auth/vecino";
 import { CONCESIONES_PRUEBA } from "@/lib/dominio/publico/concesiones";
 import { calcularRenovacion } from "@/lib/dominio/publico/renovacion";
 import { entorno } from "@/lib/entorno";
@@ -34,6 +36,8 @@ export const metadata: Metadata = { title: SIMULADOR_RENOVACION.titulo, descript
  * ficticios hasta el enlace de la DIM). El cálculo a mano es un GET:
  * `?seccion=IV&vencimiento=2021-11-17`, y desde el 15/12/2026 está solo sin
  * búsqueda (`manual`): con la búsqueda, la Dirección no lo quiere.
+ * Con CIDITUC_VECINOS=1 (23/12/2026), buscar pide ingresar con Ciudadano
+ * Digital; los requisitos y el resto de la página se ven sin ingresar.
  */
 export default async function PaginaSimuladorRenovacion(props: PageProps<"/tramites/simulador-renovacion">) {
   await connection();
@@ -42,6 +46,8 @@ export default async function PaginaSimuladorRenovacion(props: PageProps<"/trami
   if (!config) notFound();
 
   const conBusqueda = config.busqueda !== null;
+  const vecino = conBusqueda ? await vecinoActual() : null;
+  const pedirIngreso = conBusqueda && e.ciditucVecinos !== null && !vecino;
   const manual = conBusqueda ? null : leerParametrosSimulador(await props.searchParams);
   const calculo = manual ? calcularRenovacion({ seccion: manual.seccion, ultimoVencimiento: manual.vencimiento, hoy: hoyEnTucuman() }) : null;
   const whatsapp = enlaceWhatsapp(RENOVACION_ONLINE.whatsapp, SIMULADOR_RENOVACION.mensajeWhatsapp);
@@ -54,7 +60,9 @@ export default async function PaginaSimuladorRenovacion(props: PageProps<"/trami
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
         <AvisoBeta />
 
-        {conBusqueda ? (
+        {vecino ? <VecinoIngresado nombre={`${vecino.nombre} ${vecino.apellido}`.trim()} /> : null}
+        {pedirIngreso ? <PedirIngreso volver={SIMULADOR_RENOVACION.ruta} /> : null}
+        {conBusqueda && !pedirIngreso ? (
           <section
             aria-label={"Buscar por padrón o nomenclatura"}
             className={`space-y-4 p-5 shadow-pub sm:p-6 ${TARJETA_SIMULADOR}`}

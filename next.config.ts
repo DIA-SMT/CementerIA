@@ -65,10 +65,10 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   logging: {
     // `next dev` loguea cada request con su query string, y la de
-    // /auth/callback lleva el token de Cidituc (sección 6, punto 7: el token
+    // /auth/cidituc/callback trae el token de Cidituc (sección 6, punto 7: el token
     // nunca se loguea). En producción lo mismo lo resuelve nginx.
     // Sin `^`: según cómo llegue el request, `url` puede traer el origen.
-    incomingRequests: { ignore: [/\/auth\/callback(?:[/?]|$)/] },
+    incomingRequests: { ignore: [/\/auth\/cidituc\/callback(?:[/?]|$)/] },
   },
   async headers() {
     // La consulta pública (28/10/2026), en los dos despliegues: nada de caché

@@ -124,6 +124,11 @@ describe("getUsuarioActual", () => {
 describe("usuarioDeSesion", () => {
   const sesion = { usuarioId: 42, sesionVersion: 3, emitidaEn: 0, inicio: 0 };
 
+  it("quien ingresó con Cidituc no tiene que cambiar la contraseña temporal del alta, que no usó", () => {
+    expect(usuarioDeSesion(fila({ debeCambiarClave: true }), { ...sesion, via: "cidituc" })).toMatchObject({ id: 42, debeCambiarClave: false });
+    expect(usuarioDeSesion(fila({ debeCambiarClave: true }), sesion)).toMatchObject({ debeCambiarClave: true });
+  });
+
   it("nunca deja pasar a SISTEMA, aunque alguien lo active", () => {
     expect(usuarioDeSesion(fila({ id: 1, rol: "admin", area: null }), { ...sesion, usuarioId: 1 })).toBeNull();
   });

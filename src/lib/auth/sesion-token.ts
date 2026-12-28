@@ -32,6 +32,7 @@ const ALGORITMO = "HS256";
  */
 const AUD_SESION = "cementeria:sesion";
 const AUD_SIN_ACCESO = "cementeria:sin-acceso";
+const AUD_VECINO = "cementeria:vecino";
 
 export interface Sesion {
   usuarioId: number;
@@ -41,6 +42,12 @@ export interface Sesion {
   emitidaEn: number;
   /** Ingreso original (segundos epoch). No cambia al renovar. */
   inicio: number;
+  /**
+   * Ingresó con Cidituc (23/12/2026). No da permisos: a esa persona no se le
+   * exige cambiar una contraseña temporal que no usó, y Salir cierra también
+   * su sesión de Ciudad Digital.
+   */
+  via?: "cidituc";
 }
 
 export type MotivoSesionInvalida = "firma" | "forma" | "inactividad" | "duracion" | "futuro";
@@ -79,7 +86,7 @@ function vencimiento(inicio: number, ahora: number): number {
  * @returns `null` si la sesión ya superó su duración máxima: no se renueva.
  */
 export async function emitirSesion(
-  datos: { usuarioId: number; sesionVersion: number; inicio: number },
+  datos: { usuarioId: number; sesionVersion: number; inicio: number; via?: "cidituc" },
   secreto: string,
   ahora: number = segundosAhora(),
 ): Promise<TokenEmitido | null> {
@@ -91,7 +98,7 @@ export async function emitirSesion(
   const exp = vencimiento(inicio, ahora);
   if (exp <= ahora || inicio > ahora + TOLERANCIA_RELOJ_SEG) return null;
 
-  const token = await new SignJWT({ sv: sesionVersion, inicio })
+  const token = await new SignJWT({ sv: sesionVersion, inicio, ...(datos.via ? { via: datos.via } : {}) })
     .setProtectedHeader({ alg: ALGORITMO, typ: "JWT" })
     .setSubject(String(usuarioId))
     .setAudience(AUD_SESION)
@@ -145,7 +152,7 @@ export async function verificarSesion(
   const payload = firma.payload;
 
   // Proyección explícita: un campo que nadie validó no entra a la sesión.
-  const { sub, sv, iat, inicio } = payload as JWTPayload & { sv?: unknown; inicio?: unknown };
+  const { sub, sv, iat, inicio, via } = payload as JWTPayload & { sv?: unknown; inicio?: unknown; via?: unknown };
   if (typeof sub !== "string" || !/^[1-9]\d{0,9}$/.test(sub) || !entero(sv) || sv < 0) {
     return { ok: false, motivo: "forma" };
   }
@@ -154,7 +161,7 @@ export async function verificarSesion(
   if (ahora - inicio >= DURACION_MAXIMA_SEG) return { ok: false, motivo: "duracion" };
   if (ahora - iat >= INACTIVIDAD_MAXIMA_SEG) return { ok: false, motivo: "inactividad" };
 
-  return { ok: true, sesion: { usuarioId: Number(sub), sesionVersion: sv, emitidaEn: iat, inicio } };
+  return { ok: true, sesion: { usuarioId: Number(sub), sesionVersion: sv, emitidaEn: iat, inicio, ...(via === "cidituc" ? { via } : {}) } };
 }
 
 /**
@@ -163,7 +170,7 @@ export async function verificarSesion(
  */
 export function renovarSesion(sesion: Sesion, secreto: string, ahora: number = segundosAhora()) {
   return emitirSesion(
-    { usuarioId: sesion.usuarioId, sesionVersion: sesion.sesionVersion, inicio: sesion.inicio },
+    { usuarioId: sesion.usuarioId, sesionVersion: sesion.sesionVersion, inicio: sesion.inicio, via: sesion.via },
     secreto,
     ahora,
   );
@@ -214,4 +221,43 @@ export async function verificarSinAcceso(
   if (typeof nombre !== "string" || typeof apellido !== "string") return null;
   if (motivo !== "sin_alta" && motivo !== "inactivo") return null;
   return { cuil, nombre, apellido, motivo };
+}
+
+// ---------------------------------------------------------------------------
+// El vecino que ingresó con Ciudadano Digital (23/12/2026)
+// ---------------------------------------------------------------------------
+
+export const COOKIE_VECINO = "cem_vecino";
+/** [C] Fija, sin renovación: alcanza para un trámite y no queda abierta en una computadora compartida. */
+export const VIDA_VECINO_SEG = 2 * 60 * 60;
+
+/**
+ * Quién es, según Cidituc. Vive solo en la cookie, firmada y httpOnly: no se
+ * guarda en la base. La audiencia propia hace que nunca pase por una sesión
+ * del personal (`cem_sesion`), ni al revés.
+ */
+export interface Vecino {
+  ciditucId: string;
+  cuil: string;
+  nombre: string;
+  apellido: string;
+}
+
+export async function firmarVecino(vecino: Vecino, secreto: string, ahora: number = segundosAhora()): Promise<string> {
+  return new SignJWT({ cuil: vecino.cuil, nombre: vecino.nombre, apellido: vecino.apellido })
+    .setProtectedHeader({ alg: ALGORITMO, typ: "JWT" })
+    .setSubject(vecino.ciditucId)
+    .setAudience(AUD_VECINO)
+    .setIssuedAt(ahora)
+    .setExpirationTime(ahora + VIDA_VECINO_SEG)
+    .sign(clave(secreto));
+}
+
+export async function verificarVecino(token: string, secreto: string, ahora: number = segundosAhora()): Promise<Vecino | null> {
+  const firma = await verificarFirma(token, secreto, AUD_VECINO, ahora);
+  if (!firma.valida) return null;
+  const { sub, cuil, nombre, apellido } = firma.payload as Record<string, unknown>;
+  if (typeof sub !== "string" || !sub || typeof cuil !== "string" || !/^\d{11}$/.test(cuil)) return null;
+  if (typeof nombre !== "string" || typeof apellido !== "string") return null;
+  return { ciditucId: sub, cuil, nombre, apellido };
 }

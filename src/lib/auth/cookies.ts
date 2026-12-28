@@ -47,7 +47,7 @@ export interface OpcionesCookie {
 
 /**
  * httpOnly + SameSite=Lax: Lax deja que la cookie viaje en la navegación de
- * vuelta desde el derivador (otro sitio, GET de primer nivel) y la frena en un
+ * vuelta desde el login de Ciudad Digital (otro sitio, GET de primer nivel) y la frena en un
  * POST que venga de otro sitio.
  */
 export function opcionesCookie(segura: boolean, maxAge: number, path = "/"): OpcionesCookie {

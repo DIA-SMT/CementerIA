@@ -71,7 +71,8 @@ sección 5). Cambian estas:
 | `APP_URL` | ver la sección 9 antes de elegirla | Es la base del QR de la carátula. |
 
 Las demás se copian de Vercel tal cual: `CLAVE_POLITICA=estricta`,
-`CIDITUC_HABILITADO=0`, `ADJUNTOS_ALMACEN=supabase`, `SUPABASE_URL` y, si están,
+`CIDITUC_HABILITADO=0`, `CIDITUC_VECINOS=0` (para prenderlos, primero
+[cidituc.md](cidituc.md)), `ADJUNTOS_ALMACEN=supabase`, `SUPABASE_URL` y, si están,
 las de Migue (`OPENROUTER_API_KEY`, `MIGUE_API_KEY`, `MIGUE_DASHBOARD_URL`, …).
 `PERFILES_PRUEBA_CUILS`, solo si todavía se está probando.
 `RENOVACION_ONLINE_URL` y `DIM_URL` (opcionales, https), cuando la Dirección

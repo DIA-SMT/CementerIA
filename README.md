@@ -370,7 +370,7 @@ src/
                            GET /api/avisos/resumen (el refresco de la campana)
   lib/db/                  cliente de Prisma (solo lectura) y conActor() (escrituras)
   lib/auth/                login propio (clave.ts, ingreso-clave.ts, límites), Cidituc
-                           (en pausa), sesión, cookies, ingreso y salida
+                           con Ciudad Digital, sesión, cookies, ingreso y salida
   lib/dominio/             permisos, navegación, CUIL y plantillas (esquema zod y
                            validación de "Publicar"); búsqueda (busqueda.ts) y
                            expedientes/ (alta, edición, ficha, carátula, esquemas
@@ -817,8 +817,10 @@ sistema. Detalle técnico: [docs/api-dominio.md](docs/api-dominio.md), sección
 
 ## Ingreso
 
-**Desde el 27/10/2026 se entra con usuario y contraseña propios; el ingreso
-con Cidituc está en pausa** (su código sigue, detrás de `CIDITUC_HABILITADO`).
+**El personal ingresa con CIDITuc** cuando `CIDITUC_HABILITADO=1` (23/12/2026,
+[docs/cidituc.md](docs/cidituc.md)), con la contraseña propia de respaldo. Con
+`0`, que es como está producción hasta publicar la clave en el login de Ciudad
+Digital, se entra solo con usuario y contraseña propios.
 Detalle técnico: [docs/api-dominio.md](docs/api-dominio.md), sección 22.
 
 - **Formulario de `/login`:** CUIL (con o sin guiones) o correo, y contraseña
@@ -854,18 +856,19 @@ Detalle técnico: [docs/api-dominio.md](docs/api-dominio.md), sección 22.
   `/dev/login` deja entrar como cualquier usuario activo de la semilla. En
   producción esa ruta responde 404, y el servidor **no arranca** si
   `AUTH_DEV_LOGIN` está definida (`src/lib/arranque.ts` termina el proceso).
-- **Staging sin clave en el derivador:** `AUTH_DEV_LOGIN_STAGING` con una lista
+- **Staging sin clave en el login:** `AUTH_DEV_LOGIN_STAGING` con una lista
   blanca de CUILs y `APP_URL` https con "staging" en el host.
-- **Cidituc (en pausa):** `CIDITUC_HABILITADO=1` y `CIDITUC_API_URL`. El botón "Ingresar
-  con Cidituc" va a `GET /auth/ingresar`, que deja el `state` en una cookie y
-  manda al derivador; el derivador vuelve a `/auth/callback`, que valida el
-  token contra `/usuarios/authStatusIA` (empleados) y busca al usuario por CUIL.
-  El derivador desplegado no acepta `localhost`: para probarlo entero hay que
-  correr el derivador local (`C:\repo\derivador`) con callback a
-  `http://localhost:3000/auth/callback`.
+- **Vecinos (Ciudadano Digital):** otro ingreso, con otra sesión y sin acceso
+  al panel, detrás de `CIDITUC_VECINOS`: [docs/cidituc.md](docs/cidituc.md).
+- **Personal con CIDITuc:** el botón de `/login` va a `GET /auth/ingresar`, que
+  deja el `state` en una cookie y manda al login de Ciudad Digital; vuelve a
+  `/auth/cidituc/callback`, que valida el token contra
+  `/usuarios/authStatusIA` (solo empleados) y busca al usuario por CUIL. El rol
+  y el área son los de `/admin/usuarios`; sin alta, `/sin-acceso`. Cómo
+  probarlo en local: docs/cidituc.md.
 - **Diagnóstico sin una persona real:** `curl -i -c c.txt localhost:3000/auth/ingresar`,
   tomar el `state` del `Location` y llamar a
-  `curl -i -b c.txt "localhost:3000/auth/callback?state=<state>&auth=token-basura"`.
+  `curl -i -b c.txt "localhost:3000/auth/cidituc/callback?state=<state>&auth=token-basura"`.
   `error=token_invalido` en el `Location` quiere decir que el backend respondió
   (401); `sin_conexion` o `no_disponible`, que no se llegó.
 - **Pendiente de verificar a mano:** que un token de **vecino** reciba 401 en
@@ -1020,9 +1023,10 @@ Documentadas una por una en [.env.example](.env.example).
 | `ADMIN_INICIAL_CUIL` | CUIL del primer administrador que crea la semilla |
 | `PERFILES_PRUEBA_CUILS` | Opcional, **solo para probar**: CUILs (separados por coma, con o sin guiones) que pueden usar "Ver como…" para cambiar su propio perfil. Vacía o ausente, no existe. Borrarla antes de cargar datos reales (ver "Modo prueba") |
 | `ADMIN_INICIAL_CLAVE_ARCHIVO` | Opcional: dónde deja la semilla de producción la contraseña temporal del admin inicial (por defecto `.local/clave-admin-inicial.txt`) |
-| `CIDITUC_HABILITADO` | `1` muestra el botón de Cidituc debajo del formulario; `0` (el ingreso con Cidituc está en pausa desde el 27/10/2026) |
-| `CIDITUC_DERIVADOR_URL`, `CIDITUC_CLAVE` | Origen del derivador y clave de esta instancia (`cementeria` o `cementeria-staging`) |
-| `CIDITUC_API_URL` | Backend contra el que se valida el token; https en producción |
+| `CIDITUC_HABILITADO` | `1`: el personal ingresa con CIDITuc (la contraseña queda de respaldo); `0` por defecto: solo contraseña ([docs/cidituc.md](docs/cidituc.md)) |
+| `CIDITUC_VECINOS` | `1`: buscar en el simulador de la renovación pide ingresar con Ciudadano Digital; `0` por defecto |
+| `CIDITUC_LOGIN_URL`, `CIDITUC_API_URL` | Origen del login de Ciudad Digital y backend contra el que se valida el token; https en producción |
+| `CIDITUC_CALLBACK_URL`, `CIDITUC_CLAVE_APP` | URL de regreso (`https://<sitio>/auth/cidituc/callback`, obligatoria con cualquiera de los dos prendido) y clave de la app (`cementeria`) |
 | `CIDITUC_CA_PEM` | Opcional: certificado intermedio que reemplaza al embebido |
 | `ADJUNTOS_DIR` | Carpeta de los adjuntos, fuera del webroot. Obligatoria y absoluta en producción; en desarrollo, `./.data/adjuntos` |
 | `ADJUNTOS_ALMACEN` | `disco` (por defecto, `ADJUNTOS_DIR`) o `supabase` (Supabase Storage, buckets privados `adjuntos` y, desde el 30/10/2026, `sitio-publico` para las fotos del sitio: Vercel). Las fotos del sitio van al mismo almacén (en el disco, `<ADJUNTOS_DIR>/sitio-publico/`) |

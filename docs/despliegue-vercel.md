@@ -160,7 +160,7 @@ Las que **NO** van en Vercel:
 | `ADJUNTOS_DIR` | No hay disco persistente en Vercel. |
 | `DATABASE_CA_FILE` | El archivo no viaja dentro de la función: va `DATABASE_CA_PEM`. |
 | `AUTH_DEV_LOGIN`, `AUTH_DEV_LOGIN_STAGING` | El login simulado no existe en producción (la app no arranca con `AUTH_DEV_LOGIN`). |
-| `CIDITUC_API_URL`, `CIDITUC_CLAVE`, `CIDITUC_DERIVADOR_URL`, `CIDITUC_CA_PEM` | Recién cuando se habilite Cidituc (`CIDITUC_HABILITADO=1`). |
+| `CIDITUC_LOGIN_URL`, `CIDITUC_API_URL`, `CIDITUC_CALLBACK_URL`, `CIDITUC_CLAVE_APP`, `CIDITUC_CA_PEM` | Recién cuando se habilite Cidituc ([cidituc.md](cidituc.md)). |
 | `ENCABEZADOS_SEGURIDAD` | En Vercel los encabezados ya salen de la app (`VERCEL=1`). |
 | `NEXT_DEPLOYMENT_ID` | Es del paquete del servidor municipal. |
 | Clave publicable, `anon` o `service_role` de Supabase | La app no las usa. |

@@ -74,6 +74,15 @@ export function decidirIngreso(usuario: UsuarioIngreso | null, persona: PersonaC
   return { aceptar: true, vincular: usuario.ciditucId === null };
 }
 
+/**
+ * Cidituc manda los nombres sin tildes: si es el mismo que cargó la Dirección
+ * salvo tildes y mayúsculas, queda el cargado ("Agustín", no "Agustin").
+ */
+function nombreAGuardar(deCidituc: string, cargado: string): string {
+  const base = (v: string) => v.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
+  return !deCidituc || base(deCidituc) === base(cargado) ? cargado : deCidituc;
+}
+
 function esViolacionDeUnicidad(error: unknown): boolean {
   return typeof error === "object" && error !== null && "code" in error && error.code === "P2002";
 }
@@ -138,8 +147,8 @@ export async function ingresarConCidituc(
         data: {
           ciditucId: persona.ciditucId,
           // Cidituc admite nombre y apellido vacíos: se conserva lo que había.
-          nombre: persona.nombre || fila.nombre,
-          apellido: persona.apellido || fila.apellido,
+          nombre: nombreAGuardar(persona.nombre, fila.nombre),
+          apellido: nombreAGuardar(persona.apellido, fila.apellido),
           email: persona.email ?? fila.email,
           ultimoIngreso: ahora,
         },

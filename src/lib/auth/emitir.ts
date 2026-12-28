@@ -31,10 +31,10 @@ export async function ipDelRequest(): Promise<string | null> {
  * nuevo empieza ahora; el cambio de contraseña conserva el original (no
  * estira las 10 horas).
  */
-export async function dejarSesion(datos: { usuarioId: number; sesionVersion: number; inicio?: number }): Promise<boolean> {
+export async function dejarSesion(datos: { usuarioId: number; sesionVersion: number; inicio?: number; via?: "cidituc" }): Promise<boolean> {
   const e = entorno();
   const ahora = segundosAhora();
-  const sesion = await emitirSesion({ usuarioId: datos.usuarioId, sesionVersion: datos.sesionVersion, inicio: datos.inicio ?? ahora }, e.secretoSesion, ahora);
+  const sesion = await emitirSesion({ usuarioId: datos.usuarioId, sesionVersion: datos.sesionVersion, inicio: datos.inicio ?? ahora, via: datos.via }, e.secretoSesion, ahora);
   if (!sesion) return false;
   const segura = cookieSegura(await urlDelRequest(), e.nodeEnv);
   const almacen = await cookies();

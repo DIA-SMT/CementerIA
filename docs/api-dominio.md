@@ -2045,9 +2045,9 @@ de Cómputo dice "1 sin leer", el aviso lleva a la ficha).
 
 Decisión del 27/10/2026: el ingreso con Cidituc queda **en pausa** y se entra
 con un **login propio**, CUIL (o correo) y contraseña. El código de Cidituc no
-se borró: con `CIDITUC_HABILITADO=1` el botón "Ingresar con Cidituc" vuelve a
-aparecer en /login, debajo del formulario, y `/auth/ingresar` y
-`/auth/callback` funcionan como antes. Nada de la autorización cambió: el
+se borró. **Desde el 23/12/2026**, con `CIDITUC_HABILITADO=1`, el personal
+ingresa con CIDITuc por el login de Ciudad Digital y la contraseña queda de
+respaldo ([cidituc.md](cidituc.md)). Nada de la autorización cambió: el
 ingreso emite la MISMA sesión (`cem_sesion`, `sesion_version`,
 `getUsuarioActual()`, sección 6 de la propuesta) y los permisos son los de
 siempre. Sin dependencias nuevas: `node:crypto`.
@@ -2203,8 +2203,8 @@ cambio obligatorio y bandeja; la contraseña de desarrollo y el mensaje único).
 - Correo: mandar la temporal o un enlace de recuperación cuando haya un
   servicio de correo (hoy el admin la entrega en mano).
 - El límite por IP en la base si algún día hay más de una instancia.
-- Volver a Cidituc: `CIDITUC_HABILITADO=1` y decidir si las dos formas
-  conviven (el botón ya aparece debajo del formulario).
+- Con CIDITuc prendido en producción, decidir si se saca el formulario de
+  contraseña.
 
 ## 23. Modo prueba: "Ver como…" (27/10/2026)
 

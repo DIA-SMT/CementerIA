@@ -25,16 +25,19 @@ const ESQUEMA = z.object({
   APP_URL: z.url({ protocol: /^https?$/, error: "tiene que ser una URL http(s)" }).optional(),
   AUTH_DEV_LOGIN: z.string().optional(),
   AUTH_DEV_LOGIN_STAGING: z.string().optional(),
+  // Los dos ingresos con Cidituc (23/12/2026), cada uno con su interruptor: el
+  // del personal (/login) y el de vecinos (/tramites/ingresar). Comparten el
+  // login de Ciudad Digital, la clave y la URL de regreso; mismos nombres que en
+  // la Subasta y El San Miguelino. Del login va el origen: el `#/login` lo arma
+  // cidituc/login.ts.
   CIDITUC_HABILITADO: z.enum(["0", "1"], { error: "tiene que ser 0 o 1" }).default("0"),
-  // Va el origen; el `#/login?next=…&state=…` lo arma el código (ver
-  // cidituc/derivador.ts), así que un fragmento escrito acá se ignora.
-  CIDITUC_DERIVADOR_URL: z
+  CIDITUC_VECINOS: z.enum(["0", "1"], { error: "tiene que ser 0 o 1" }).default("0"),
+  CIDITUC_LOGIN_URL: z
     .url({ protocol: /^https?$/, error: "tiene que ser una URL http(s)" })
-    .default("https://cidituc.smt.gob.ar/"),
+    .default("https://ciudaddigital.smt.gob.ar"),
   CIDITUC_API_URL: z.url({ protocol: /^https?$/, error: "tiene que ser una URL http(s)" }).optional(),
-  // `cementeria` en producción y `cementeria-staging` en staging: cada
-  // instancia tiene su propia clave en el derivador (sección 6, punto 9).
-  CIDITUC_CLAVE: z
+  CIDITUC_CALLBACK_URL: z.url({ protocol: /^https?$/, error: "tiene que ser una URL http(s)" }).optional(),
+  CIDITUC_CLAVE_APP: z
     .string()
     .regex(/^[a-z0-9][a-z0-9-]*$/, "solo minúsculas, dígitos y guiones")
     .default("cementeria"),
@@ -102,9 +105,10 @@ export type PoliticaClave = "estricta" | "libre";
 
 export type NodeEnv = "development" | "production" | "test";
 
-export type ConfigCidituc =
-  | { habilitado: false }
-  | { habilitado: true; derivadorUrl: string; apiUrl: string; clave: string };
+export type ConfigCidituc = { loginUrl: string; apiUrl: string; clave: string };
+
+/** La ruta de regreso anotada en el login de Ciudad Digital. */
+const RUTA_CALLBACK_CIDITUC = "/auth/cidituc/callback";
 
 /**
  * Login simulado (/dev/login). `listaBlanca` en null = cualquier usuario activo
@@ -118,7 +122,10 @@ export interface Entorno {
   secretoSesion: string;
   /** Origen público de la app. Solo se exige con AUTH_DEV_LOGIN_STAGING en producción. */
   appUrl: URL | null;
-  cidituc: ConfigCidituc;
+  /** El ingreso del personal con Cidituc (CIDITUC_HABILITADO=1), o null si está apagado. */
+  cidituc: ConfigCidituc | null;
+  /** El ingreso de vecinos con Cidituc (CIDITUC_VECINOS=1), o null si está apagado. */
+  ciditucVecinos: ConfigCidituc | null;
   devLogin: ConfigDevLogin;
   /** Qué exige la contraseña nueva (CLAVE_POLITICA). */
   politicaClave: PoliticaClave;
@@ -284,20 +291,25 @@ export function leerEntorno(fuente: Readonly<Record<string, string | undefined>>
     }
   }
 
-  let cidituc: ConfigCidituc = { habilitado: false };
-  if (e.CIDITUC_HABILITADO === "1") {
-    if (!e.CIDITUC_API_URL) {
-      problemas.push("CIDITUC_API_URL: hace falta con CIDITUC_HABILITADO=1");
-    } else if (produccion && !e.CIDITUC_API_URL.startsWith("https:")) {
-      problemas.push("CIDITUC_API_URL: en producción tiene que ser https (el token viaja en esa consulta)");
+  let configCidituc: ConfigCidituc | null = null;
+  if (e.CIDITUC_HABILITADO === "1" || e.CIDITUC_VECINOS === "1") {
+    const con = `con ${e.CIDITUC_HABILITADO === "1" ? "CIDITUC_HABILITADO" : "CIDITUC_VECINOS"}=1`;
+    if (!e.CIDITUC_API_URL) problemas.push(`CIDITUC_API_URL: hace falta ${con}`);
+    if (!e.CIDITUC_CALLBACK_URL) {
+      problemas.push(`CIDITUC_CALLBACK_URL: hace falta ${con} (la misma que está anotada en el login de Ciudad Digital)`);
     } else {
-      cidituc = {
-        habilitado: true,
-        derivadorUrl: e.CIDITUC_DERIVADOR_URL,
-        apiUrl: e.CIDITUC_API_URL.replace(/\/+$/, ""),
-        clave: e.CIDITUC_CLAVE,
-      };
+      // Un regreso a otro dominio engaña: el primer intento falla (la cookie es
+      // de este sitio) y el segundo entra, pero en el sitio equivocado.
+      const regreso = new URL(e.CIDITUC_CALLBACK_URL);
+      if (regreso.pathname !== RUTA_CALLBACK_CIDITUC) problemas.push(`CIDITUC_CALLBACK_URL: la ruta tiene que ser ${RUTA_CALLBACK_CIDITUC}`);
+      if (appUrl && regreso.origin !== appUrl.origin) problemas.push("CIDITUC_CALLBACK_URL: tiene que ser del mismo sitio que APP_URL");
     }
+    if (produccion) {
+      const inseguras = (["CIDITUC_API_URL", "CIDITUC_LOGIN_URL", "CIDITUC_CALLBACK_URL"] as const).filter((v) => e[v]?.startsWith("http:"));
+      for (const v of inseguras) problemas.push(`${v}: en producción tiene que ser https (el token viaja por ahí)`);
+    }
+    // Con problemas la app no arranca (más abajo), así que esto solo se usa si está todo bien.
+    configCidituc = { loginUrl: e.CIDITUC_LOGIN_URL, apiUrl: (e.CIDITUC_API_URL ?? "").replace(/\/+$/, ""), clave: e.CIDITUC_CLAVE_APP };
   }
 
   if (produccion && e.OPENROUTER_API_KEY && !e.OPENROUTER_URL.startsWith("https:")) {
@@ -326,7 +338,8 @@ export function leerEntorno(fuente: Readonly<Record<string, string | undefined>>
     produccion,
     secretoSesion: e.SESSION_SECRET,
     appUrl,
-    cidituc,
+    cidituc: e.CIDITUC_HABILITADO === "1" ? configCidituc : null,
+    ciditucVecinos: e.CIDITUC_VECINOS === "1" ? configCidituc : null,
     devLogin,
     politicaClave: e.CLAVE_POLITICA,
     perfilesPrueba,
@@ -419,7 +432,8 @@ export function validarEntornoAlIniciar(fuente: Readonly<Record<string, string |
     vercel: enVercel(fuente),
     almacenAdjuntos: tipoDeAlmacen(fuente),
     cron: Boolean(fuente.CRON_SECRET?.trim()),
-    cidituc: resultado.cidituc.habilitado,
+    cidituc: resultado.cidituc !== null,
+    ciditucVecinos: resultado.ciditucVecinos !== null,
     devLogin: resultado.devLogin.habilitado,
     devLoginListaBlanca: resultado.devLogin.habilitado ? (resultado.devLogin.listaBlanca?.size ?? null) : null,
     politicaClave: resultado.politicaClave,

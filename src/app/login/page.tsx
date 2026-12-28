@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { CircleCheck, LogIn, ShieldCheck, TriangleAlert } from "lucide-react";
-import { CLASE_BOTON_SECUNDARIO, CLASE_ENLACE } from "@/components/formulario";
+import { CLASE_BOTON_PRIMARIO, CLASE_ENLACE } from "@/components/formulario";
 import { FotoIngreso, FranjaMarcaIngreso } from "@/components/foto-ingreso";
 import { Wordmark } from "@/components/marca-municipal";
 import { destinoSeguro } from "@/lib/auth/destino";
@@ -32,9 +32,9 @@ function conDestino(ruta: string, destino: string | null): string {
  * /login: el formulario del login propio (CUIL o correo y contraseña,
  * 27/10/2026) y el aviso de uso interno y de la Ley 25.326 (sección 5).
  *
- * El ingreso con Cidituc está en pausa: su botón (que apunta a GET
- * /auth/ingresar) aparece solo con CIDITUC_HABILITADO=1, como alternativa
- * debajo del formulario. El código sigue entero para reactivarlo.
+ * Con CIDITUC_HABILITADO=1 (23/12/2026) se ingresa con Cidituc (el botón va a
+ * GET /auth/ingresar, y el CUIL tiene que tener alta en `usuarios`); el
+ * formulario queda plegado, de respaldo por si Cidituc no responde.
  *
  * Diseño (kit institucional, 30/10/2026; docs/diseno.md, "Ingreso"): en
  * escritorio, dividido 55/45, la foto con el logo a la izquierda y el
@@ -106,20 +106,26 @@ export default async function PaginaLogin({ searchParams }: { searchParams: Prom
               </p>
             ) : null}
 
-            <FormularioIngreso volver={destino} />
-
-            {e.cidituc.habilitado ? (
-              // Un <a> común y no un <Link>: Link precarga el destino, y precargar
-              // /auth/ingresar emitiría un `state` nuevo que pisaría el del
-              // intento en curso.
-              <div className="space-y-3 border-t border-borde pt-4">
-                <p className="text-center text-xs text-texto-secundario">o</p>
-                <a href={conDestino("/auth/ingresar", destino)} className={`${CLASE_BOTON_SECUNDARIO} w-full`}>
+            {e.cidituc ? (
+              <>
+                {/* Un <a> común y no un <Link>: Link precarga el destino, y precargar /auth/ingresar emitiría un `state` que pisaría el del intento en curso. */}
+                <a href={conDestino("/auth/ingresar", destino)} className={`${CLASE_BOTON_PRIMARIO} w-full`}>
                   <LogIn className="h-4 w-4" aria-hidden="true" />
-                  Ingresar con Cidituc
+                  Ingresar con CIDITuc
                 </a>
-              </div>
-            ) : null}
+                <p className="text-sm text-texto-secundario">
+                  Con tu cuenta de Ciudadano Digital. El administrador tiene que haber dado de alta tu CUIL.
+                </p>
+                <details className="border-t border-borde pt-4">
+                  <summary className={`cursor-pointer text-sm ${CLASE_ENLACE}`}>Ingresar con contraseña</summary>
+                  <div className="pt-4">
+                    <FormularioIngreso volver={destino} />
+                  </div>
+                </details>
+              </>
+            ) : (
+              <FormularioIngreso volver={destino} />
+            )}
 
             {devLogin ? (
               <p className="border-t border-borde pt-4 text-center text-sm">

@@ -801,8 +801,8 @@ formulario (`src/app/login/formulario-ingreso.tsx`):
   describen el error; el CUIL se conserva, la contraseña se borra y recibe el
   foco.
 - Debajo, en gris, el bloqueo (5 intentos, 15 minutos) y a quién pedir un
-  blanqueo. El botón de Cidituc (solo con `CIDITUC_HABILITADO=1`) va debajo,
-  secundario, separado por "o"; el login simulado, al pie, como antes.
+  blanqueo. Con `CIDITUC_HABILITADO=1`, el botón "Ingresar con CIDITuc" es el
+  principal y el formulario queda plegado; el login simulado, al pie.
 - La foto es un componente compartido (`src/components/foto-ingreso.tsx`).
 
 `/cambiar-clave` usa el mismo diseño (foto y panel): título "Cambiar

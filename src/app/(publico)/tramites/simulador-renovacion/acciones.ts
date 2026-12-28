@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { envioDelMismoSitio, ipDeSolicitud } from "@/lib/auth/red";
+import { vecinoActual } from "@/lib/auth/vecino";
 import { llamarDia } from "@/lib/dircem/conexion";
 import { fuenteDircem } from "@/lib/dircem/simulador";
 import { FUENTE_BASE } from "@/lib/dominio/concesiones/servidor";
@@ -26,6 +27,10 @@ import { log, resumenError } from "@/lib/log";
  * fijos) y el cálculo se muestra recién cuando el titular revisó los datos y
  * tocó Calcular. Con JavaScript eso pasa en el navegador; sin JavaScript, el
  * botón vuelve a enviar la búsqueda con `calcular`.
+ *
+ * 23/12/2026: con el ingreso de vecinos prendido (CIDITUC_VECINOS=1), buscar
+ * pide haber ingresado con Ciudadano Digital. La página ya no muestra el
+ * formulario; esto lo controla en el servidor.
  */
 
 export type EstadoBusqueda =
@@ -72,6 +77,9 @@ export async function accionBuscarConcesion(_anterior: EstadoBusqueda, datos: Fo
   if (!envioDelMismoSitio(h)) {
     log.warn("simulador_renovacion.envio_ajeno", {});
     return { tipo: "error", por, valor, mensaje: "No pudimos validar el envío del formulario. Recargá la página y volvé a probar." };
+  }
+  if (entorno().ciditucVecinos && !(await vecinoActual())) {
+    return { tipo: "error", por, valor, mensaje: "Tu ingreso con Ciudadano Digital venció. Recargá la página y volvé a ingresar para buscar." };
   }
   const f = fuente();
   if (!f) return { tipo: "error", por, valor, mensaje: "La búsqueda no está disponible por ahora. Consultá el importe por WhatsApp con la Dirección de Cementerios." };

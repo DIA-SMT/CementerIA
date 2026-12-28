@@ -258,6 +258,8 @@ Quedamos a disposición para coordinar cualquiera de estos puntos.
 
 ## B. Equipo del derivador de Cidituc
 
+> **23/12/2026: no enviar.** El derivador se da de baja. El personal y los vecinos ingresan por el login de Ciudad Digital, con regreso a `/auth/cidituc/callback`: el cambio que se pide está en [cidituc.md](cidituc.md).
+
 **Para:** equipo que mantiene el derivador (`cidituc.smt.gob.ar`, repositorio `derivador`)
 **Asunto:** Registro de CementerIA en el derivador: claves `cementeria` y `cementeria-staging`
 

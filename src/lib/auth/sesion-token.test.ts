@@ -77,6 +77,16 @@ describe("emitirSesion", () => {
   });
 });
 
+describe("la vía del ingreso", () => {
+  it("la de Cidituc sobrevive a la renovación; con contraseña no va en el token", async () => {
+    const emitido = await emitirSesion({ usuarioId: 42, sesionVersion: 3, inicio: T0, via: "cidituc" }, SECRETO, T0);
+    const v = await verificarSesion(emitido?.token ?? "", SECRETO, T0 + MIN);
+    if (!v.ok) throw new Error(v.motivo);
+    const renovada = await renovarSesion(v.sesion, SECRETO, T0 + MIN);
+    expect(await verificarSesion(renovada?.token ?? "", SECRETO, T0 + 2 * MIN)).toMatchObject({ ok: true, sesion: { via: "cidituc" } });
+  });
+});
+
 describe("verificarSesion", () => {
   it("acepta un token recién emitido y devuelve la sesión", async () => {
     const { token } = await emitir();

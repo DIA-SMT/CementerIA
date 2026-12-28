@@ -1,5 +1,9 @@
 # Despliegue de CementerIA: staging y producción
 
+> **23/12/2026, Cidituc:** el derivador se da de baja. Donde este documento
+> habla de él, de `CIDITUC_DERIVADOR_URL`, de `CIDITUC_CLAVE` o de
+> `/auth/callback`, vale [cidituc.md](cidituc.md) (docs/cidituc.md).
+
 > Runbook para el **Área de Sistemas** y el **equipo de la Dirección de IA**.
 > Fuente: `docs/propuesta-mvp.md`, sección 6 ("Hosting", "Backups",
 > "Autenticación", "Adjuntos", "Ley 25.326") y sección 2 ("Roles de base");

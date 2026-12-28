@@ -73,7 +73,7 @@ describe("matcher del proxy", () => {
     "/login",
     "/login?error=state_vencido&volver=%2Fbandeja",
     "/auth/ingresar",
-    "/auth/callback?auth=token-ficticio&state=x",
+    "/auth/cidituc/callback?auth=token-ficticio&state=x",
     "/auth/salir",
     "/dev/login",
     "/dev/login/entrar",

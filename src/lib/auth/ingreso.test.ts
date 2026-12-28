@@ -141,6 +141,12 @@ describe("ingresarConCidituc", () => {
     });
   });
 
+  it("no pisa un nombre bien cargado con el mismo sin tildes", async () => {
+    const base = baseSimulada({ ...USUARIO, nombre: "Agustín José", apellido: "Pérez" });
+    await ingresarConCidituc(base.deps, { ...PERSONA, nombre: "Agustin Jose", apellido: "Perez Ruiz" }, null);
+    expect(base.updates[0]).toMatchObject({ data: { nombre: "Agustín José", apellido: "Perez Ruiz" } });
+  });
+
   it("sin alta: registra ingreso_rechazado como SISTEMA, con el CUIL, y no toca usuarios", async () => {
     const base = baseSimulada(null);
     expect(await ingresarConCidituc(base.deps, PERSONA, "10.0.0.1")).toEqual({

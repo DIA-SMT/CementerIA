@@ -57,7 +57,7 @@ export async function accionCambiarClave(_anterior: EstadoCambioClave, datos: Fo
     }
     if (!r.ok) {
       destino = "/login?error=sesion_invalida";
-    } else if (!(await dejarSesion({ usuarioId: usuario.id, sesionVersion: r.sesionVersion, inicio: sesion.inicio }))) {
+    } else if (!(await dejarSesion({ usuarioId: usuario.id, sesionVersion: r.sesionVersion, inicio: sesion.inicio, via: sesion.via }))) {
       // La sesión ya había llegado a sus 10 horas: la contraseña quedó cambiada y se ingresa de nuevo.
       destino = "/login?error=sesion_vencida";
     } else {

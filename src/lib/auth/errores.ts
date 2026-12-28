@@ -5,7 +5,7 @@ import type { ErrorValidacion } from "./cidituc/validar";
  *
  * Se distinguen a propósito: un "no se pudo ingresar" genérico no deja pista de
  * qué arreglar, y cada uno se arregla en un lugar distinto: el entorno, el
- * derivador, el backend municipal, el firewall, el navegador de la persona o el
+ * login de Ciudad Digital, el backend municipal, el firewall, el navegador de la persona o el
  * alta en CementerIA. El código viaja en `?error=` y es lo que se lee en el
  * `Location` al diagnosticar el flujo con curl (ver la guía de Cidituc).
  */
@@ -13,7 +13,7 @@ export type ErrorIngreso =
   | ErrorValidacion
   /** La cookie del state no llegó: pasaron los diez minutos o el navegador no la mandó. */
   | "state_vencido"
-  /** El derivador no devolvió el `state`. Es del lado de ellos. */
+  /** El login no devolvió el `state`. Es del lado de ellos. */
   | "state_ausente"
   /** Cookie y `state` no coinciden: dos ingresos pisándose (dos pestañas). */
   | "state_distinto"
@@ -31,7 +31,7 @@ export type ErrorIngreso =
 const TEXTO: Record<ErrorIngreso, string> = {
   sin_configurar: "El ingreso con Cidituc todavía no está habilitado en este entorno.",
   token_invalido:
-    "Cidituc no reconoció la credencial. Si ingresaste con una cuenta de vecino, usá tu cuenta de agente municipal.",
+    "CIDITuc no reconoció tu cuenta como personal de la Municipalidad. Probá de nuevo; si trabajás en la Municipalidad y sigue igual, avisale al administrador.",
   sin_conexion: "No pudimos comunicarnos con Cidituc. Volvé a intentar en unos minutos.",
   no_disponible: "Cidituc no está respondiendo bien. Volvé a intentar en unos minutos.",
   respuesta_inesperada: "Cidituc respondió algo que no pudimos leer. Avisale al administrador.",

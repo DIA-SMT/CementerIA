@@ -1,7 +1,11 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.stubEnv("SESSION_SECRET", "secreto-de-prueba-que-tiene-mas-de-32-caracteres");
+const SECRETO = "secreto-de-prueba-que-tiene-mas-de-32-caracteres";
+vi.stubEnv("SESSION_SECRET", SECRETO);
+vi.stubEnv("CIDITUC_HABILITADO", "1");
+vi.stubEnv("CIDITUC_API_URL", "https://cidituc.prueba.invalid:5000");
+vi.stubEnv("CIDITUC_CALLBACK_URL", "https://cementeria.ejemplo.invalid/auth/cidituc/callback");
 
 const simulado = vi.hoisted(() => ({
   usuario: null as null | { id: number; sesionVersion: number },
@@ -23,7 +27,7 @@ vi.mock("@/lib/auth/ingreso", () => ({
 }));
 
 const { POST } = await import("./route");
-const { COOKIE_SESION, COOKIE_SIN_ACCESO } = await import("@/lib/auth/sesion-token");
+const { COOKIE_SESION, COOKIE_SIN_ACCESO, emitirSesion, segundosAhora } = await import("@/lib/auth/sesion-token");
 
 const ORIGEN = "https://cementeria.ejemplo.invalid";
 
@@ -54,6 +58,18 @@ describe("POST /auth/salir", () => {
     expect(simulado.cierres).toEqual([{ usuarioId: 42, sesionVersion: 3, ip: "10.0.0.7" }]);
     expect(respuesta.cookies.get(COOKIE_SESION)).toMatchObject({ value: "", maxAge: 0, path: "/" });
     expect(respuesta.cookies.get(COOKIE_SIN_ACCESO)).toMatchObject({ value: "", maxAge: 0, path: "/sin-acceso" });
+  });
+
+  it("quien ingresó con Cidituc sale también de Ciudad Digital; con contraseña, no", async () => {
+    const pedir = async (via?: "cidituc") => {
+      const s = await emitirSesion({ usuarioId: 42, sesionVersion: 3, inicio: segundosAhora(), via }, SECRETO);
+      return POST(salir({ origin: ORIGEN, cookie: `${COOKIE_SESION}=${s?.token}` }));
+    };
+    const r = await pedir("cidituc");
+    expect(r.headers.get("location")).toBe("https://ciudaddigital.smt.gob.ar/?logout=1#/login?next=cementeria&salir=1");
+    expect(r.cookies.get(COOKIE_SESION)).toMatchObject({ value: "", maxAge: 0 });
+    expect(simulado.cierres).toHaveLength(1);
+    expect((await pedir()).headers.get("location")).toBe("/login?salida=1");
   });
 
   it("sin sesión (desde /sin-acceso) solo borra las cookies", async () => {

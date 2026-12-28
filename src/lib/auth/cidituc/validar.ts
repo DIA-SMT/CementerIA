@@ -10,13 +10,16 @@ import { getDeCidituc, motivoDeFallo, type RespuestaCidituc } from "./https";
  * tiene puede fabricar tokens válidos para cualquier `id_persona` de cualquier
  * app del municipio.
  *
- * Se consulta `/usuarios/authStatusIA`, el endpoint de EMPLEADOS municipales,
+ * Por defecto se consulta `/usuarios/authStatusIA`, el endpoint de EMPLEADOS municipales,
  * que responde 401 a cualquier vecino. `/usuarios/authStatus` (el que usan
  * UrbanIA y DiarioDigital) es el de ciudadanos y dejaría pasar a cualquiera con
- * cuenta de Cidituc hasta la tabla `usuarios`.
+ * cuenta de Cidituc hasta la tabla `usuarios`. Por eso el de ciudadanos hay que
+ * pedirlo (`ruta`), y lo pide solo el ingreso de vecinos (23/12/2026), que no
+ * da acceso al panel.
  */
 
 export const RUTA_AUTH_STATUS = "/usuarios/authStatusIA";
+export const RUTA_AUTH_STATUS_VECINOS = "/usuarios/authStatus";
 export const TIMEOUT_MS = 10_000;
 
 /** Una persona tal como la conoce Cidituc, ya normalizada. */
@@ -58,6 +61,8 @@ export type TransporteCidituc = (url: string, token: string, timeoutMs: number) 
 export interface OpcionesValidacion {
   /** Base del backend, sin barra final (CIDITUC_API_URL). */
   apiUrl: string | null | undefined;
+  /** Qué endpoint valida: empleados (por defecto) o vecinos. */
+  ruta?: typeof RUTA_AUTH_STATUS | typeof RUTA_AUTH_STATUS_VECINOS;
   transporte?: TransporteCidituc;
 }
 
@@ -173,7 +178,7 @@ function hostDe(apiUrl: string): string {
  */
 export async function validarTokenCidituc(
   tokenCrudo: string,
-  { apiUrl, transporte = getDeCidituc }: OpcionesValidacion,
+  { apiUrl, ruta = RUTA_AUTH_STATUS, transporte = getDeCidituc }: OpcionesValidacion,
 ): Promise<ResultadoValidacion> {
   if (!apiUrl) return { ok: false, error: "sin_configurar" };
 
@@ -184,25 +189,25 @@ export async function validarTokenCidituc(
   const inicio = Date.now();
   let respuesta: RespuestaCidituc;
   try {
-    respuesta = await transporte(`${apiUrl.replace(/\/+$/, "")}${RUTA_AUTH_STATUS}`, token, TIMEOUT_MS);
+    respuesta = await transporte(`${apiUrl.replace(/\/+$/, "")}${ruta}`, token, TIMEOUT_MS);
   } catch (error) {
     // DNS, timeout, TLS o un firewall que no deja salir hacia ese host desde la
     // VM (sección 6, "Hosting": esa regla se pide a Sistemas). Si el error no
     // trae `code`, el motivo es su mensaje: se le borra el token por si algún
     // día una librería decide citar el header que mandó.
     const motivo = motivoDeFallo(error).split(token).join("[token]");
-    log.error("cidituc.sin_conexion", { host, ruta: RUTA_AUTH_STATUS, motivo });
+    log.error("cidituc.sin_conexion", { host, ruta, motivo });
     return { ok: false, error: "sin_conexion" };
   }
 
   const { status } = respuesta;
-  log.info("cidituc.respuesta", { host, ruta: RUTA_AUTH_STATUS, status, ms: Date.now() - inicio });
+  log.info("cidituc.respuesta", { host, ruta, status, ms: Date.now() - inicio });
 
   if (status === 401 || status === 403) return { ok: false, error: "token_invalido" };
   if (status < 200 || status >= 300) {
     log.error("cidituc.status_inesperado", {
       host,
-      ruta: RUTA_AUTH_STATUS,
+      ruta,
       status,
       pista: status === 404 ? "CIDITUC_API_URL apunta a un host que no sirve ese endpoint" : null,
     });

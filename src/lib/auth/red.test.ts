@@ -102,7 +102,7 @@ describe("textoDeError", () => {
     expect(textoDeError("<script>alert(1)</script>")).toBeNull();
     expect(textoDeError("toString")).toBeNull();
     expect(textoDeError(undefined)).toBeNull();
-    expect(textoDeError("token_invalido")).toMatch(/Cidituc/);
+    expect(textoDeError("token_invalido")).toMatch(/CIDITuc/);
   });
 });
 

@@ -31,7 +31,8 @@ describe("leerEntorno: lo básico", () => {
       nodeEnv: "development",
       produccion: false,
       secretoSesion: SECRETO,
-      cidituc: { habilitado: false },
+      cidituc: null,
+      ciditucVecinos: null,
       devLogin: { habilitado: false },
     });
   });
@@ -47,7 +48,7 @@ describe("leerEntorno: lo básico", () => {
     const problemas = problemasDe(() =>
       leerEntorno({ NODE_ENV: "production", SESSION_SECRET: SECRETO, AUTH_DEV_LOGIN: "1", CIDITUC_HABILITADO: "1" }),
     );
-    expect(problemas).toHaveLength(2);
+    expect(problemas).toHaveLength(3);
   });
 });
 
@@ -114,44 +115,28 @@ describe("leerEntorno: login simulado", () => {
   );
 });
 
-describe("leerEntorno: Cidituc", () => {
-  it("habilitado necesita CIDITUC_API_URL", () => {
-    expect(problemasDe(() => leerEntorno({ SESSION_SECRET: SECRETO, CIDITUC_HABILITADO: "1" }))).toEqual([
-      expect.stringMatching(/^CIDITUC_API_URL/),
-    ]);
-  });
-
-  it("en producción la API tiene que ser https: el token viaja en esa consulta", () => {
-    expect(
-      problemasDe(() =>
-        leerEntorno({
-          NODE_ENV: "production",
-          SESSION_SECRET: SECRETO,
-          CIDITUC_HABILITADO: "1",
-          CIDITUC_API_URL: "http://estadisticas.ejemplo.invalid:5000",
-        }),
-      ),
-    ).toEqual([expect.stringMatching(/https/)]);
-  });
-
-  it("arma la configuración con la clave del derivador y sin barra final en la API", () => {
+describe("leerEntorno: Cidituc del personal", () => {
+  it("con CIDITUC_HABILITADO=1, la misma configuración, sin prender el de vecinos", () => {
     const e = leerEntorno({
       SESSION_SECRET: SECRETO,
       CIDITUC_HABILITADO: "1",
       CIDITUC_API_URL: "https://estadisticas.ejemplo.invalid:5000/",
-      CIDITUC_CLAVE: "cementeria-staging",
+      CIDITUC_CALLBACK_URL: "http://localhost:3000/auth/cidituc/callback",
+      CIDITUC_CLAVE_APP: "cementeria-staging",
     });
     expect(e.cidituc).toEqual({
-      habilitado: true,
-      derivadorUrl: "https://cidituc.smt.gob.ar/",
+      loginUrl: "https://ciudaddigital.smt.gob.ar",
       apiUrl: "https://estadisticas.ejemplo.invalid:5000",
       clave: "cementeria-staging",
     });
+    expect(e.ciditucVecinos).toBeNull();
   });
 
-  it("por defecto la clave es cementeria", () => {
-    const e = leerEntorno({ SESSION_SECRET: SECRETO, CIDITUC_HABILITADO: "1", CIDITUC_API_URL: "https://x.invalid" });
-    expect(e.cidituc.habilitado && e.cidituc.clave).toBe("cementeria");
+  it("necesita la API y la URL de regreso", () => {
+    expect(problemasDe(() => leerEntorno({ SESSION_SECRET: SECRETO, CIDITUC_HABILITADO: "1" }))).toEqual([
+      expect.stringMatching(/^CIDITUC_API_URL: hace falta con CIDITUC_HABILITADO=1/),
+      expect.stringMatching(/^CIDITUC_CALLBACK_URL: hace falta con CIDITUC_HABILITADO=1/),
+    ]);
   });
 
   it("CIDITUC_HABILITADO solo admite 0 o 1", () => {
@@ -432,5 +417,37 @@ describe("arranque (src/instrumentation.ts)", () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("AUTH_DEV_LOGIN", "1");
     await expect(register()).resolves.toBeUndefined();
+  });
+});
+
+describe("leerEntorno: ingreso de vecinos (CIDITUC_VECINOS)", () => {
+  const BASE = {
+    NODE_ENV: "production",
+    SESSION_SECRET: SECRETO,
+    APP_URL: "https://cementeria.ejemplo.invalid",
+    CIDITUC_VECINOS: "1",
+    CIDITUC_API_URL: "https://estadisticas.ejemplo.invalid:5000/",
+    CIDITUC_CALLBACK_URL: "https://cementeria.ejemplo.invalid/auth/cidituc/callback",
+  };
+
+  it("apagado por defecto, y no prende el ingreso del personal", () => {
+    expect(leerEntorno({ SESSION_SECRET: SECRETO }).ciditucVecinos).toBeNull();
+    const e = leerEntorno(BASE);
+    expect(e.cidituc).toBeNull();
+    expect(e.ciditucVecinos).toEqual({
+      loginUrl: "https://ciudaddigital.smt.gob.ar",
+      apiUrl: "https://estadisticas.ejemplo.invalid:5000",
+      clave: "cementeria",
+    });
+  });
+
+  it.each([
+    [{ CIDITUC_API_URL: undefined }, /^CIDITUC_API_URL: hace falta/],
+    [{ CIDITUC_CALLBACK_URL: undefined }, /^CIDITUC_CALLBACK_URL: hace falta/],
+    [{ CIDITUC_CALLBACK_URL: "https://cementeria.ejemplo.invalid/auth/callback" }, /la ruta tiene que ser/],
+    [{ CIDITUC_CALLBACK_URL: "https://viejo.ejemplo.invalid/auth/cidituc/callback" }, /mismo sitio que APP_URL/],
+    [{ CIDITUC_LOGIN_URL: "http://ciudaddigital.ejemplo.invalid" }, /^CIDITUC_LOGIN_URL: .*https/],
+  ])("no arranca con %j", (cambio, problema) => {
+    expect(problemasDe(() => leerEntorno({ ...BASE, ...cambio }))).toEqual([expect.stringMatching(problema)]);
   });
 });

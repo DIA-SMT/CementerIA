@@ -3,6 +3,7 @@ import { PantallaConRecorrido } from "@/components/recorrido/proveedor";
 import { exigirPantalla } from "@/lib/auth/sesion";
 import { admin } from "@/lib/dominio/admin/servidor";
 import { formatearCuit } from "@/lib/dominio/cuil";
+import { entorno } from "@/lib/entorno";
 import { formatearFechaHora } from "@/lib/fechas";
 import { AccionesUsuario, BotonAltaUsuario } from "./usuarios";
 
@@ -33,8 +34,11 @@ export default async function PaginaUsuarios() {
         <BotonAltaUsuario areas={areas} />
       </div>
       <p className="text-sm text-texto-secundario">
-        {activos} activos de {usuarios.length} · {adminsActivos === 1 ? "1 administrador activo" : `${adminsActivos} administradores activos`}. Ingresan con su
-        CUIL (o su correo) y su contraseña. La contraseña temporal del alta o de un blanqueo se muestra una sola vez.
+        {activos} activos de {usuarios.length} · {adminsActivos === 1 ? "1 administrador activo" : `${adminsActivos} administradores activos`}.{" "}
+        {entorno().cidituc
+          ? "Ingresan con CIDITuc: alcanza con dar de alta su CUIL. La contraseña queda de respaldo."
+          : "Ingresan con su CUIL (o su correo) y su contraseña."}{" "}
+        La contraseña temporal del alta o de un blanqueo se muestra una sola vez.
       </p>
       <div className="tarjeta relative @container overflow-x-auto" data-recorrido="usuarios-tabla">
         <table className="tabla-datos tabla-apilable-amplia">

@@ -18,7 +18,8 @@ export interface UsuarioActual extends UsuarioPermisos {
   /**
    * La contraseña es temporal (alta, blanqueo, admin inicial): hasta cambiarla
    * solo puede usar /cambiar-clave y Salir. getUsuarioActual() no devuelve a
-   * este usuario; getSesionActual() sí (./sesion.ts).
+   * este usuario; getSesionActual() sí (./sesion.ts). Quien ingresó con Cidituc no
+   * usó esa contraseña: no se le exige.
    */
   debeCambiarClave: boolean;
 }
@@ -59,6 +60,6 @@ export function usuarioDeSesion(fila: FilaUsuario | null, sesion: Sesion): Usuar
     activo: fila.activo,
     sesionVersion: fila.sesionVersion,
     area: fila.area,
-    debeCambiarClave: fila.debeCambiarClave,
+    debeCambiarClave: fila.debeCambiarClave && sesion.via !== "cidituc",
   };
 }
